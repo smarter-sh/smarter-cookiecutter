@@ -11,5 +11,8 @@ __pycache__/
 .mypy_cache/
 .pytest_cache/
 
+# What an AI agent may do on this computer. It belongs to the computer, not to the repository.
+.claude/settings.local.json
+
 # A private copy of a Secret, with its real value, to apply from your own computer: never commit one.
 *.private.yaml

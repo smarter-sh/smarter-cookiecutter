@@ -2,8 +2,8 @@
 Finish the generated project.
 
 Create ``src/``, with a folder for every SAM kind in one of its three groups, ``core/``, ``backoffice/`` and
-``frontoffice/``, and a README in each group that lists its folders. Then link ``.claude/skills`` to ``skills/``, and
-print the next steps.
+``frontoffice/``, and a README in each group that lists its folders. Then link ``.claude/skills`` to ``skills/``, install
+the rules of what an AI agent may do, and print the next steps.
 
 The folders are listed once, here, in :data:`CORE`, :data:`APPLICATION`, :data:`FRONTOFFICE_ONLY` and
 :data:`BACKOFFICE_ONLY`, so the folders and the READMEs that describe them can't disagree. The template's tests check
@@ -204,6 +204,24 @@ def link_skills(root: Path) -> None:
         shutil.copytree(root / "skills", link)
 
 
+def install_permissions(root: Path) -> None:
+    """
+    Install the rules of what an AI agent may do, as ``.claude/settings.local.json``, which Claude Code reads.
+
+    The template keeps them as ``.claude/permissions.json``, because git would leave a file of the final name out of the
+    template: the generated ``.gitignore`` names it, and applies to the template's own folder too. Rules that exist
+    already are kept, e.g. when the project is generated again, because the person may have changed them.
+
+    :param root: The generated repository.
+    """
+    source = root / ".claude" / "permissions.json"
+    target = root / ".claude" / "settings.local.json"
+    if target.exists():
+        source.unlink()
+        return
+    source.rename(target)
+
+
 CACHES = (".mypy_cache", "__pycache__", ".pytest_cache")
 """Caches that an editor or a test run may leave in the template's folder, which Cookiecutter would copy."""
 
@@ -226,6 +244,7 @@ def main() -> None:
     remove_caches(root)
     create_src(root, departments(DEPARTMENTS))
     link_skills(root)
+    install_permissions(root)
     print(f"""
 Created {REPOSITORY}.
 

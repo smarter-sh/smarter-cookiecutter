@@ -5,7 +5,8 @@ description: Start here for any change to the {{ cookiecutter.project_name }} re
 
 # Working on {{ cookiecutter.project_name }}
 
-Read `CLAUDE.md` for the rules, and `docs/Design.md` for what the project is for. Every resource is a manifest in
+Read `CLAUDE.md` for the rules, the ADRs that govern manifests and what outranks what, and `docs/Design.md` for what the
+project is for. Load the `smarter-app-*` skill for the kind of resource before you write it. Every resource is a manifest in
 `src/`, and a platform applies nothing else.
 
 ## Where a manifest goes

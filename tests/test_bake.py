@@ -6,6 +6,7 @@ generated repository's own hooks is ``make lint-generated``, which the Test work
 """
 
 import ast
+import json
 import re
 import tempfile
 import tomllib
@@ -319,6 +320,81 @@ class TestDefaults(unittest.TestCase):
         link = self.project / ".claude" / "skills"
         self.assertTrue(link.is_symlink())
         self.assertEqual(str(link.readlink()), "../skills")
+
+    def test_permissions(self):
+        """
+        Test that the agent's permissions are installed, that git ignores them, and that an agent can't change them.
+
+        :raises AssertionError: when the file is missing, isn't ignored, or misses a rule that protects the person.
+        """
+        claude = self.project / ".claude"
+        self.assertFalse((claude / "permissions.json").exists())
+        rules = json.loads((claude / "settings.local.json").read_text())["permissions"]
+        self.assertEqual(set(rules), {"allow", "ask", "deny"})
+        for rule in ("Edit(.claude/**)", "Read(**/*.private.yaml)", "Bash(sudo *)", "Bash(rm -rf *)"):
+            self.assertIn(rule, rules["deny"])
+        for rule in ("Bash(git commit*)", "Bash(git push*)", "Edit(CLAUDE.md)", "Edit(skills/**)"):
+            self.assertIn(rule, rules["ask"])
+        self.assertNotIn("Bash", rules["allow"])
+        self.assertIn(".claude/settings.local.json", (self.project / ".gitignore").read_text().splitlines())
+
+    def test_permissions_of_the_person_are_kept(self):
+        """
+        Test that generating a project again keeps the rules that the person changed.
+
+        :raises AssertionError: when they are replaced.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = bake(Path(tmp)) / ".claude" / "settings.local.json"
+            settings.write_text("{}")
+            cookiecutter(str(TEMPLATE), no_input=True, output_dir=tmp, overwrite_if_exists=True)
+            self.assertEqual(settings.read_text(), "{}")
+            self.assertFalse((settings.parent / "permissions.json").exists())
+
+    def test_skills(self):
+        """
+        Test that each skill is valid, and that ``CLAUDE.md`` and the skills' README tell an agent about it.
+
+        :raises AssertionError: when a skill's name isn't its folder's, its description is missing or longer than the
+            specification allows, or a file that lists the skills misses it.
+        """
+        guides = [(self.project / name).read_text() for name in ("CLAUDE.md", "skills/README.md")]
+        skills = sorted((self.project / "skills").glob("*/SKILL.md"))
+        self.assertEqual(len(skills), 9)
+        for skill in skills:
+            name = skill.parent.name
+            with self.subTest(skill=name):
+                _, frontmatter, body = skill.read_text().split("---\n", 2)
+                about = yaml.safe_load(frontmatter)
+                self.assertEqual(about["name"], name)
+                self.assertTrue(0 < len(about["description"]) <= 1024)
+                self.assertTrue(body.strip())
+                for guide in guides:
+                    self.assertIn(f"`{name}`", guide)
+
+    def test_catalogue_of_kinds(self):
+        """
+        Test that the catalogue, ``smarter-app-kinds``, has every kind once in its tree, and no other.
+
+        :raises AssertionError: when a kind is missing from the tree, is in it twice, or isn't one of Smarter's.
+        """
+        text = (self.project / "skills" / "smarter-app-kinds" / "SKILL.md").read_text()
+        tree = text.split("```text\n")[1].split("```")[0]
+        # a kind's line in the tree: a branch, the kind's name, then dots up to its description.
+        listed = re.findall(r"── (\w+) \.+ \S", tree)
+        self.assertEqual(sorted(listed), sorted(SAM_KINDS))
+
+    def test_shared_skills_are_not_rendered(self):
+        """
+        Test that the ``smarter-app-*`` skills are generated exactly as the template has them.
+
+        :raises AssertionError: when rendering changes one, because Smarter's App Builder reads the template's text.
+        """
+        sources = sorted((TEMPLATE / "{{cookiecutter.repository_name}}" / "skills").glob("smarter-app-*/SKILL.md"))
+        self.assertEqual(len(sources), 8)
+        for source in sources:
+            generated = self.project / "skills" / source.parent.name / "SKILL.md"
+            self.assertEqual(generated.read_text(), source.read_text(), source.parent.name)
 
     def test_design_lists_departments(self):
         """
