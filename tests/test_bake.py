@@ -1,0 +1,430 @@
+"""
+Test the template: generate ("bake") repositories with different answers, and check what comes out.
+
+They need only cookiecutter and pre-commit (requirements/local.txt), whose PyYAML reads the generated YAML. Running a
+generated repository's own hooks is ``make lint-generated``, which the Test workflow runs too.
+"""
+
+import ast
+import re
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+import yaml
+from cookiecutter.exceptions import FailedHookException
+from cookiecutter.main import cookiecutter
+
+TEMPLATE = Path(__file__).resolve().parent.parent
+"""The template repository's root, which holds ``cookiecutter.json``."""
+UNRENDERED = ("{{ cookiecutter", "{{cookiecutter", "{%")
+"""Jinja markers that must not survive rendering."""
+SCHEMA_URL = re.compile(r"/contract/sam/(?P<kind>[A-Za-z]+)\.schema\.json$")
+"""The url of a kind's JSON Schema, which Smarter publishes, with the kind's name in it."""
+SAM_KINDS = {
+    "Account",
+    "ApiConnection",
+    "ApiPlugin",
+    "Budget",
+    "Catalog",
+    "CustomDomain",
+    "FileLibraryPlugin",
+    "Guardrail",
+    "ImageSearchPlugin",
+    "Interview",
+    "LLMClient",
+    "LLMHost",
+    "LLMHostCompute",
+    "MCPClient",
+    "Orchestrator",
+    "Plugin",
+    "Prompt",
+    "Provider",
+    "Proxy",
+    "Secret",
+    "SkillPlugin",
+    "SmarterAuthToken",
+    "SqlConnection",
+    "SqlPlugin",
+    "User",
+    "Vectorsearch",
+    "Vectorstore",
+    "WebsearchPlugin",
+}
+"""Every SAM kind, as ``SAMKinds`` in smarter-types defines them. Add a kind here, and a folder for it in the hook."""
+
+
+def bake(output: Path, **answers: str) -> Path:
+    """
+    Generate a repository from the template without prompting, and return its directory.
+
+    Answers that aren't given take their defaults from ``cookiecutter.json``. The pre- and post-generation hooks run,
+    as they do for a user.
+
+    :param output: The directory to generate the repository in.
+    :param answers: Answers to the template's questions, by question name, e.g. ``backoffice_departments=""``.
+    :returns: The generated repository's directory, inside ``output``.
+    :raises FailedHookException: when the pre-generation hook refuses an answer.
+    """
+    return Path(cookiecutter(str(TEMPLATE), no_input=True, output_dir=str(output), extra_context=answers))
+
+
+def kind_folders(project: Path) -> dict[str, set[str]]:
+    """
+    Find the folders of ``src/`` that hold a kind's manifests, by the kind's name.
+
+    A folder holds a kind's manifests when a hook of ``.pre-commit-config.yaml`` validates a manifest in it against
+    that kind's schema, so this reads the hooks, and tries each leaf folder of ``src/`` against each hook's pattern.
+
+    :param project: The generated repository.
+    :returns: The folders, relative to the repository, by kind.
+    """
+    config = yaml.safe_load((project / ".pre-commit-config.yaml").read_text())
+    hooks = [hook for repo in config["repos"] for hook in repo["hooks"] if hook["id"] == "check-jsonschema"]
+    leaves = [
+        path for path in (project / "src").rglob("*") if path.is_dir() and not any(map(Path.is_dir, path.iterdir()))
+    ]
+    found: dict[str, set[str]] = {}
+    for hook in hooks:
+        kind = SCHEMA_URL.search(hook["args"][-1]).group("kind")
+        for leaf in leaves:
+            folder = leaf.relative_to(project).as_posix()
+            if re.search(hook["files"], f"{folder}/example.yaml"):
+                found.setdefault(kind, set()).add(folder)
+    return found
+
+
+class TestDefaults(unittest.TestCase):
+    """
+    Test a repository generated with the default answers.
+
+    The defaults are what ``cookiecutter --no-input`` and CI generate, so they must always produce a working
+    repository.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        """
+        Generate one repository, with the default answers, for every test in the class.
+
+        Sets ``cls.tmp``, the temporary directory, and ``cls.project``, the generated repository.
+
+        :raises FailedHookException: when the hooks refuse the default answers.
+        """
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.project = bake(Path(cls.tmp.name))
+
+    @classmethod
+    def tearDownClass(cls):
+        """Remove the generated repository and its temporary directory."""
+        cls.tmp.cleanup()
+
+    def test_names(self):
+        """
+        Test that the names derived from ``project_name`` reach the repository.
+
+        :raises AssertionError: when the directory, the skill or the resource prefix differ from the defaults'.
+        """
+        self.assertEqual(self.project.name, "acme-support")
+        self.assertTrue((self.project / "skills/acme-support-development/SKILL.md").is_file())
+        self.assertIn("`acme_support_<what it is>`", (self.project / "CLAUDE.md").read_text())
+
+    def test_every_kind_has_a_folder(self):
+        """
+        Test that every SAM kind has a folder in ``src/``, which the checks validate against its schema.
+
+        :raises AssertionError: when a kind has no folder, a hook names a kind that doesn't exist, or a leaf folder of
+            ``src/`` is validated against no schema.
+        """
+        found = kind_folders(self.project)
+        self.assertEqual(SAM_KINDS - set(found), set(), "kinds without a folder")
+        self.assertEqual(set(found) - SAM_KINDS, set(), "hooks of kinds that SAMKinds doesn't have")
+        validated = {folder for folders in found.values() for folder in folders}
+        leaves = {
+            path.relative_to(self.project).as_posix()
+            for path in (self.project / "src").rglob("*")
+            if path.is_dir() and not any(p.is_dir() for p in path.iterdir())
+        }
+        self.assertEqual(leaves - validated, set(), "folders of src/ that no hook validates")
+
+    def test_one_kind_per_folder(self):
+        """
+        Test that no folder is validated against two kinds' schemas.
+
+        :raises AssertionError: when a folder matches the patterns of two hooks.
+        """
+        owners: dict[str, str] = {}
+        for kind, folders in kind_folders(self.project).items():
+            for folder in folders:
+                self.assertNotIn(folder, owners, f"{folder} is both {owners.get(folder)} and {kind}")
+                owners[folder] = kind
+
+    def test_groups(self):
+        """
+        Test that the three groups of ``src/`` hold the kinds that belong to them.
+
+        The organization's and the platform's kinds are in ``core/``, Interviews and Catalogs only in
+        ``frontoffice/``, Orchestrators only in the departments of ``backoffice/``.
+
+        :raises AssertionError: when a kind is in the wrong group, or missing from one.
+        """
+        found = kind_folders(self.project)
+        self.assertEqual(found["Account"], {"src/core/accounts"})
+        self.assertEqual(found["Provider"], {"src/core/providers"})
+        self.assertEqual(found["Interview"], {"src/frontoffice/interviews"})
+        self.assertEqual(found["Orchestrator"], {"src/backoffice/it/orchestrators", "src/backoffice/hr/orchestrators"})
+        self.assertEqual(
+            found["LLMClient"],
+            {"src/frontoffice/llm-clients", "src/backoffice/it/llm-clients", "src/backoffice/hr/llm-clients"},
+        )
+        self.assertEqual(
+            found["Secret"],
+            {"src/core/secrets", "src/frontoffice/secrets", *{f"src/backoffice/{d}/secrets" for d in ("it", "hr")}},
+        )
+
+    def test_readmes_list_every_folder(self):
+        """
+        Test that each group's README lists each of its folders, by its path and its kind.
+
+        :raises AssertionError: when a group's README misses a folder of the group.
+        """
+        for kind, folders in kind_folders(self.project).items():
+            for folder in folders:
+                parts = folder.split("/")
+                group = self.project / "src" / parts[1]
+                text = (group / "README.md").read_text()
+                in_group = "/".join(parts[3:] if parts[1] == "backoffice" else parts[2:])
+                self.assertIn(f"/{in_group}/`" if parts[1] == "backoffice" else f"`{in_group}/`", text, folder)
+                self.assertIn(f"| {kind} ", text, folder)
+
+    def test_no_manifests(self):
+        """
+        Test that the template generates no manifest: it sets up the structure, and the user writes the manifests.
+
+        :raises AssertionError: when a generated file declares a Smarter ``apiVersion``.
+        """
+        for path in self.project.rglob("*"):
+            if path.is_file() and path.suffix in (".yaml", ".yml", ".tpl"):
+                self.assertNotRegex(path.read_text(), r"(?m)^apiVersion:\s*smarter\.sh/", path)
+
+    def test_folders_kept_by_git(self):
+        """
+        Test that every empty folder holds a ``.gitkeep``, so that git keeps it.
+
+        :raises AssertionError: when a folder is empty.
+        """
+        for path in self.project.rglob("*"):
+            if path.is_dir() and ".git" not in path.parts and not path.is_symlink():
+                self.assertTrue(any(path.iterdir()), f"{path.relative_to(self.project)} is empty")
+
+    def test_root_files(self):
+        """
+        Test that the repository has its root files, and Smarter's files say what they must.
+
+        ``owners.yaml`` and ``scripts/scripts.yaml`` start empty, as Smarter accepts them, and ``.smarterignore`` keeps
+        a platform to ``src/``.
+
+        :raises AssertionError: when a root file is missing, or one of Smarter's files is wrong.
+        """
+        for name in (
+            ".gitignore",
+            ".pre-commit-config.yaml",
+            ".smarterignore",
+            ".yamllint.yaml",
+            "CLAUDE.md",
+            "Makefile",
+            "README.md",
+            "owners.yaml",
+            "pyproject.toml",
+            "requirements.txt",
+            "docs/Design.md",
+            "scripts/scripts.yaml",
+            ".github/CODEOWNERS",
+            ".github/workflows/checks.yml",
+            ".github/workflows/test.yml",
+        ):
+            self.assertTrue((self.project / name).is_file(), name)
+        self.assertEqual(yaml.safe_load((self.project / "owners.yaml").read_text()), {"owners": []})
+        self.assertEqual(yaml.safe_load((self.project / "scripts/scripts.yaml").read_text()), {"scripts": []})
+        ignored = (self.project / ".smarterignore").read_text().split()
+        for folder in ("/scripts/", "/data/", "/media/", "/docs/", "/skills/", "/tests/"):
+            self.assertIn(folder, ignored)
+        self.assertNotIn("/src/", ignored)
+
+    def test_pyproject(self):
+        """
+        Test that ``pyproject.toml`` describes the generated project, and lists the packages that requirements.txt does.
+
+        :raises AssertionError: when it names another project, or its dependencies and requirements.txt differ.
+        """
+        project = tomllib.loads((self.project / "pyproject.toml").read_text())["project"]
+        self.assertEqual(project["name"], "acme-support")
+        self.assertEqual(project["description"], "AI applications that answer questions from our own data.")
+        self.assertEqual(project["authors"], [{"name": "Acme Corp"}])
+        self.assertIn("your-github-account/acme-support", project["urls"]["Repository"])
+        requirements = [
+            line.strip()
+            for line in (self.project / "requirements.txt").read_text().splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
+        self.assertEqual(sorted(project["dependencies"]), sorted(requirements))
+
+    def test_yaml_parses(self):
+        """
+        Test that every generated YAML file is valid YAML once rendered.
+
+        :raises yaml.YAMLError: when a generated YAML file doesn't parse.
+        """
+        for path in self.project.rglob("*"):
+            if path.is_file() and path.suffix in (".yaml", ".yml"):
+                yaml.safe_load(path.read_text())
+
+    def test_python_parses(self):
+        """
+        Test that every generated Python file is valid Python.
+
+        :raises SyntaxError: when a generated Python file doesn't parse.
+        """
+        for path in self.project.rglob("*.py"):
+            ast.parse(path.read_text(), filename=str(path))
+
+    def test_nothing_unrendered(self):
+        """
+        Test that no Jinja tag is left in a generated file.
+
+        :raises AssertionError: when a generated file holds a Jinja marker.
+        """
+        for path in self.project.rglob("*"):
+            if path.is_file():
+                text = path.read_text(errors="ignore")
+                for marker in UNRENDERED:
+                    self.assertNotIn(marker, text, f"{path.relative_to(self.project)} has {marker}")
+
+    def test_no_caches(self):
+        """
+        Test that no editor's or test run's cache reaches the generated repository.
+
+        :raises AssertionError: when a ``.mypy_cache``, ``__pycache__`` or ``.pytest_cache`` folder is generated.
+        """
+        for name in (".mypy_cache", "__pycache__", ".pytest_cache"):
+            self.assertEqual(list(self.project.rglob(name)), [], name)
+
+    def test_skills_link(self):
+        """
+        Test that ``.claude/skills`` links to ``skills/``, where Claude Code and other agents find the skills.
+
+        :raises AssertionError: when the link is missing or points elsewhere.
+        """
+        link = self.project / ".claude" / "skills"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(str(link.readlink()), "../skills")
+
+    def test_design_lists_departments(self):
+        """
+        Test that the design document has a row for each department.
+
+        :raises AssertionError: when a department's folder isn't in ``docs/Design.md``.
+        """
+        design = (self.project / "docs/Design.md").read_text()
+        self.assertIn("`src/backoffice/it/`", design)
+        self.assertIn("`src/backoffice/hr/`", design)
+
+
+class TestNoDepartments(unittest.TestCase):
+    """Test a repository generated without departments: the backoffice's kinds are in ``src/backoffice/`` itself."""
+
+    @classmethod
+    def setUpClass(cls):
+        """
+        Generate one repository without departments, and with other answers, for every test in the class.
+
+        Sets ``cls.tmp``, the temporary directory, and ``cls.project``, the generated repository.
+        """
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.project = bake(
+            Path(cls.tmp.name),
+            project_name="Northwind Help",
+            organization_name="Northwind Traders",
+            backoffice_departments="",
+            annotation_domain="northwind.example",
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        """Remove the generated repository and its temporary directory."""
+        cls.tmp.cleanup()
+
+    def test_backoffice_folders(self):
+        """
+        Test that the backoffice's folders are in ``src/backoffice/``, and its README names them so.
+
+        :raises AssertionError: when a department folder exists, or the README writes ``<dept>/``.
+        """
+        found = kind_folders(self.project)
+        self.assertEqual(found["Orchestrator"], {"src/backoffice/orchestrators"})
+        self.assertNotIn("<dept>", (self.project / "src/backoffice/README.md").read_text())
+
+    def test_names(self):
+        """
+        Test that the answers reach the files.
+
+        :raises AssertionError: when the directory, the prefix or the annotation domain differ from the answers.
+        """
+        self.assertEqual(self.project.name, "northwind-help")
+        self.assertIn("northwind_help_<what it is>", (self.project / "CLAUDE.md").read_text())
+        self.assertIn("northwind.example/", (self.project / "README.md").read_text())
+
+
+class TestAnswersChecked(unittest.TestCase):
+    """Test that the pre-generation hook refuses answers that break the conventions the repository documents."""
+
+    def assertRefused(self, **answers):
+        """
+        Assert that the pre-generation hook refuses the answers, and that nothing is generated.
+
+        :param answers: Answers to the template's questions, by question name; the others take their defaults.
+        :raises AssertionError: when generation succeeds, or leaves files behind.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FailedHookException):
+                bake(Path(tmp), **answers)
+            self.assertEqual(list(Path(tmp).iterdir()), [], "nothing is generated")
+
+    def test_quotes_in_free_text(self):
+        """
+        Test that quotes and backslashes in the free-text answers still make a valid ``pyproject.toml``.
+
+        :raises AssertionError: when ``pyproject.toml`` doesn't parse, or loses the answers.
+        """
+        description = 'Answers "what\'s my balance?" for C:\\ users'
+        with tempfile.TemporaryDirectory() as tmp:
+            project = bake(Path(tmp), project_description=description, organization_name='Acme "Corp"')
+            parsed = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+        self.assertEqual(parsed["description"], description)
+        self.assertEqual(parsed["authors"], [{"name": 'Acme "Corp"'}])
+
+    def test_bad_names(self):
+        """
+        Test that a slug, a prefix and a department that Smarter's names don't allow are refused.
+
+        :raises AssertionError: when one of them is accepted.
+        """
+        self.assertRefused(project_slug="Not A Slug")
+        self.assertRefused(resource_prefix="Acme-Support")
+        self.assertRefused(resource_prefix="a" * 31)
+        self.assertRefused(backoffice_departments="it, Human Resources")
+        self.assertRefused(backoffice_departments="it, it")
+
+    def test_bad_domain_and_owner(self):
+        """
+        Test that an annotation domain without a dot, and a GitHub owner with spaces, are refused.
+
+        :raises AssertionError: when either is accepted.
+        """
+        self.assertRefused(annotation_domain="acme")
+        self.assertRefused(github_owner="not an owner")
+
+
+if __name__ == "__main__":
+    unittest.main()

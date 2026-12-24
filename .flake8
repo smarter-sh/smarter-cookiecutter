@@ -1,0 +1,4 @@
+# Smarter's line length, which the black and isort hooks also pass; the hooks are Jinja templates until rendered.
+[flake8]
+max-line-length = 120
+exclude = venv,build,hooks,{{cookiecutter.repository_name}}

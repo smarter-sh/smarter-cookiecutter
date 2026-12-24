@@ -1,0 +1,28 @@
+# {{ cookiecutter.project_name }}: {{ cookiecutter.project_description }}
+#
+# This repository holds Smarter SAM manifests, not a Python package: this file describes the project, and lists the
+# Python packages for working on it, which make init installs from requirements.txt. Keep the two lists the same;
+# Dependabot updates both.
+[project]
+name = "{{ cookiecutter.repository_name }}"
+version = "0.1.0"
+{# tojson writes the answer as a JSON string, quotes and backslashes escaped, which TOML reads as the same string. -#}
+description = {{ cookiecutter.project_description | tojson }}
+readme = "README.md"
+authors = [{ name = {{ cookiecutter.organization_name | tojson }} }]
+requires-python = ">=3.12"
+keywords = ["smarter", "sam", "manifests", "llm", "ai"]
+classifiers = ["Private :: Do Not Upload"]
+dependencies = [
+  # The automated checks that run before each commit, and in the Checks workflow.
+  "pre-commit==4.7.0",
+  # The Smarter Python SDK, which the tests in tests/ use to validate each manifest on a Smarter platform.
+  "smarter-api==1.1.0",
+]
+
+[project.urls]
+Repository = "https://github.com/{{ cookiecutter.github_owner }}/{{ cookiecutter.repository_name }}"
+Issues = "https://github.com/{{ cookiecutter.github_owner }}/{{ cookiecutter.repository_name }}/issues"
+Design = "https://github.com/{{ cookiecutter.github_owner }}/{{ cookiecutter.repository_name }}/blob/main/docs/Design.md"
+Smarter = "https://smarter.sh"
+Documentation = "https://docs.smarter.sh"

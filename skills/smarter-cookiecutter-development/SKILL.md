@@ -1,0 +1,45 @@
+---
+name: smarter-cookiecutter-development
+description: Start here for any change to smarter-cookiecutter, the Cookiecutter template for new repositories of Smarter SAM manifests, e.g. a new question, a new SAM kind's folder, a change to the generated README, design document, hooks or workflows. Covers where each part lives, Jinja in the template's files, the post-generation hook that creates src/, keeping the kinds, folders and schema hooks in step, and the tests.
+---
+
+# Working on smarter-cookiecutter
+
+Read `CLAUDE.md` for the rules.
+
+## Where things are
+
+| Path | What it is |
+| ---- | ---------- |
+| `cookiecutter.json` | The questions, their defaults (some derived from earlier answers with Jinja) and their prompts |
+| `hooks/pre_gen_project.py` | Refuses answers that break Smarter's naming rules, before anything is generated |
+| `hooks/post_gen_project.py` | Creates `src/`: every kind's folder, with a `.gitkeep`, and each group's README; links `.claude/skills` |
+| `{{cookiecutter.repository_name}}/` | Every other generated file, rendered with Jinja |
+| `tests/test_bake.py` | Generates repositories with different answers, and checks them |
+
+## Jinja
+
+Every file in `{{cookiecutter.repository_name}}/`, and its name, is rendered. `{{`, `{%` and `{#` start Jinja, so a
+file that needs them literally, e.g. a GitHub expression `${{ ... }}` or `docker inspect --format '{{.State}}'`, wraps
+them in `{% raw %}...{% endraw %}`. A manifest template's `${environment_platform_domain}` is safe: it has one brace.
+`test_nothing_unrendered` catches a leftover tag. The hooks are rendered too, which is why the template repository's
+own linters skip them.
+
+## Adding a SAM kind
+
+1. Add it to `SAM_KINDS` in `tests/test_bake.py`.
+2. Add its folder to `CORE`, `APPLICATION`, `FRONTOFFICE_ONLY` or `BACKOFFICE_ONLY` in `hooks/post_gen_project.py`,
+   with what goes in it, for the group's README.
+3. Add a `check-jsonschema` hook for it to `{{cookiecutter.repository_name}}/.pre-commit-config.yaml`, matching
+   `^src/(.+/)?<folder>/`, with the kind's schema from smarter's `main` branch.
+4. Update the tree in `README.md`.
+
+`test_every_kind_has_a_folder`, `test_one_kind_per_folder` and `test_readmes_list_every_folder` check that the three
+agree.
+
+## Testing
+
+- `make test`: the bake tests. Fast, and need no network.
+- `make lint-generated`: generates a repository, and runs its own pre-commit hooks, which download each kind's
+  schema. To check a hook's pattern, copy a real manifest from `../stackademy/src` into the generated copy's folder,
+  and run `pre-commit run check-jsonschema --files <it>` there.

@@ -1,0 +1,11 @@
+# Which user applies, and so owns, the manifests of each folder of src/, in which account, when a Smarter
+# administrator loads this repository with manage.py load_from_github. A manifest belongs to the deepest listed folder
+# that contains it; a manifest in no listed folder is applied by load_from_github's own user. The web console's Apply
+# page skips every listed folder. The user and the account must exist: declare them in src/core/.
+#
+# For example:
+#   owners:
+#     - path: src/backoffice/hr
+#       username: hr_director
+#       accountNumber: "1234-5678-0002"
+owners: []

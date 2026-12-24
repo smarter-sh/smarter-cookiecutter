@@ -1,0 +1,15 @@
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python run-time artifacts
+venv/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+
+# A private copy of a Secret, with its real value, to apply from your own computer: never commit one.
+*.private.yaml

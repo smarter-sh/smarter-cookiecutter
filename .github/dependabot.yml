@@ -1,0 +1,23 @@
+# Dependabot opens a pull request when a newer version of a pre-commit hook, of cookiecutter or pre-commit, or of an
+# action that a workflow uses, is released. It doesn't see the generated repository's own files, in
+# {{cookiecutter.repository_name}}/: update those by hand, to the versions it proposes here.
+version: 2
+updates:
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "dependencies"
+  - package-ecosystem: "pip"
+    directory: "/requirements"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "dependencies"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    labels:
+      - "dependencies"

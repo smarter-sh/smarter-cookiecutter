@@ -1,0 +1,264 @@
+# Checks that run before each commit, and that you can run at any time with `make check`.
+#
+# They check that every file is tidy, valid YAML, free of typos and private keys, that each manifest matches the
+# JSON Schema of its kind, which the Smarter platform publishes, and that the shell scripts are free of common
+# mistakes. The Checks workflow, .github/workflows/checks.yml, runs exactly these.
+#
+# Dependabot keeps the hooks' versions current: see .github/dependabot.yml.
+default_install_hook_types: [pre-commit]
+default_stages: [pre-commit, manual]
+
+repos:
+  # General housekeeping.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      # manifest templates, *.yaml.tpl, are YAML too.
+      - id: check-yaml
+        name: check yaml (manifest templates)
+        types: [file]
+        files: \.ya?ml\.tpl$
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: fix-byte-order-marker
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+
+  # YAML style. See .yamllint.yaml.
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        types: [file]
+        files: \.ya?ml(\.tpl)?$
+
+  # Typos, in the descriptions and prompts as much as anywhere.
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+
+  # Common mistakes in shell scripts: scripts/*.sh.
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  # Each manifest must match the JSON Schema of its kind. The Smarter platform publishes them, in
+  # https://github.com/smarter-sh/smarter/tree/main/smarter/smarter/apps/backoffice/api/v1/contract/sam
+  # A manifest's kind is told by its folder, wherever that folder is under src/: every SAM kind has one, as the READMEs
+  # of src/core/, src/frontoffice/ and src/backoffice/ list them. A folder with no manifests yet is skipped.
+  # SqlConnections and ApiConnections may be templates, *.yaml.tpl, which a platform fills in with its own address.
+  # require_serial: check-jsonschema's download cache isn't safe for the parallel processes that pre-commit
+  # otherwise starts: one can read the cached schema while another is still writing it.
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Account manifests
+        files: ^src/(.+/)?accounts/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Account.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate User manifests
+        files: ^src/(.+/)?users/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/User.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Secret manifests
+        files: ^src/(.+/)?secrets/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Secret.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Budget manifests
+        files: ^src/(.+/)?budgets/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Budget.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate SmarterAuthToken manifests
+        files: ^src/(.+/)?auth-tokens/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SmarterAuthToken.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Provider manifests
+        files: ^src/(.+/)?providers/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Provider.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate LLMHost manifests
+        files: ^src/(.+/)?llm-hosts/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/LLMHost.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate LLMHostCompute manifests
+        files: ^src/(.+/)?llm-host-computes/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/LLMHostCompute.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate CustomDomain manifests
+        files: ^src/(.+/)?custom-domains/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/CustomDomain.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Proxy manifests
+        files: ^src/(.+/)?proxies/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Proxy.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate LLMClient manifests
+        files: ^src/(.+/)?llm-clients/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/LLMClient.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Prompt manifests
+        files: ^src/(.+/)?prompts/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Prompt.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Plugin manifests
+        files: ^src/(.+/)?plugins/static/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Plugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate SqlPlugin manifests
+        files: ^src/(.+/)?plugins/sql/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SqlPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate ApiPlugin manifests
+        files: ^src/(.+/)?plugins/api/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/ApiPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate SkillPlugin manifests
+        files: ^src/(.+/)?plugins/skill/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SkillPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate WebsearchPlugin manifests
+        files: ^src/(.+/)?plugins/websearch/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/WebsearchPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate ImageSearchPlugin manifests
+        files: ^src/(.+/)?plugins/image-search/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/ImageSearchPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate FileLibraryPlugin manifests
+        files: ^src/(.+/)?plugins/files/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/FileLibraryPlugin.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate MCPClient manifests
+        files: ^src/(.+/)?mcp-clients/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/MCPClient.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate SqlConnection manifests
+        types_or: [file]
+        files: ^src/(.+/)?connections/sql/.*\.ya?ml(\.tpl)?$
+        args:
+          - --default-filetype
+          - yaml
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SqlConnection.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate ApiConnection manifests
+        types_or: [file]
+        files: ^src/(.+/)?connections/api/.*\.ya?ml(\.tpl)?$
+        args:
+          - --default-filetype
+          - yaml
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/ApiConnection.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Vectorstore manifests
+        files: ^src/(.+/)?vectorstores/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Vectorstore.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Vectorsearch manifests
+        files: ^src/(.+/)?vectorsearches/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Vectorsearch.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Guardrail manifests
+        files: ^src/(.+/)?guardrails/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Guardrail.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Interview manifests
+        files: ^src/(.+/)?interviews/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Interview.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Catalog manifests
+        files: ^src/(.+/)?catalogs/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Catalog.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate Orchestrator manifests
+        files: ^src/(.+/)?orchestrators/.*\.ya?ml$
+        args:
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Orchestrator.schema.json

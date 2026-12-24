@@ -1,0 +1,61 @@
+# Tests the template on every pull request and every change to main:
+#
+# - template: tests/test_bake.py generates repositories with different answers and checks them, then this
+#   repository's own hooks run.
+# - generated: generates a repository with the default answers, and runs its own pre-commit hooks, as its Checks
+#   workflow will. A template change that breaks a new repository's checks fails here.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install cookiecutter and pre-commit
+        run: pip install -r requirements/local.txt
+
+      - name: Template tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: The template repository's own hooks
+        run: pre-commit run --all-files --show-diff-on-failure
+
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: template
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install cookiecutter and pre-commit
+        run: pip install -r template/requirements/local.txt
+
+      - name: Generate a repository
+        run: cookiecutter --no-input --output-dir build template
+
+      - name: The generated repository's pre-commit hooks
+        working-directory: build/acme-support
+        run: |
+          git init -q -b main
+          git add -A
+          pre-commit run --all-files --show-diff-on-failure

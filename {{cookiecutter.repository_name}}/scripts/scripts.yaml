@@ -1,0 +1,12 @@
+# The scripts that a Smarter platform runs when its administrator loads this repository with
+# manage.py load_from_github, e.g. one that creates a database from data/. Only the scripts listed here run, each
+# before the manifests are applied (stage: pre) or after (stage: post), in this order. Each must be executable, with a
+# #! line, in this folder. The web console's Apply page never runs them.
+#
+# For example:
+#   scripts:
+#     - path: create-database.sh
+#       stage: pre
+#       description: Create the database that the SqlConnections in src/ connect to.
+#       timeout: 300
+scripts: []

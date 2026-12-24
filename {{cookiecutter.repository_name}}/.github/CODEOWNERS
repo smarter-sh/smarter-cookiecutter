@@ -1,0 +1,2 @@
+# Pull requests that change these files ask these people for a review.
+* @{{ cookiecutter.github_owner }}
