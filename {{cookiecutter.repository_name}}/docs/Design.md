@@ -1,7 +1,3 @@
-{%- set departments = [] -%}
-{%- for name in cookiecutter.backoffice_departments.split(',') -%}
-{%- if name.strip() %}{% set _ = departments.append(name.strip()) %}{% endif -%}
-{%- endfor -%}
 # {{ cookiecutter.project_name }}: design
 
 {{ cookiecutter.project_description }}
@@ -30,14 +26,11 @@ Not goals:
 
 ## Who it serves
 
-<!-- One row per audience. frontoffice is the public; backoffice is {{ cookiecutter.organization_name }}'s own people, by department. -->
+<!-- One row per audience: the public, and each group of {{ cookiecutter.organization_name }}'s own people. -->
 
-| Audience | Where | What they need |
-| -------- | ----- | -------------- |
-| _e.g. customers_ | `src/frontoffice/` | _e.g. answers about products, prices and orders_ |
-{%- for name in departments %}
-| _{{ name }} staff_ | `src/backoffice/{{ name }}/` | _..._ |
-{%- endfor %}
+| Audience | Where they use it | What they need |
+| -------- | ----------------- | -------------- |
+| _e.g. customers_ | _e.g. the website_ | _e.g. answers about products, prices and orders_ |
 
 ## The organization
 
@@ -47,15 +40,14 @@ mustn't use them. Declare each account in src/core/accounts/ and each person in 
 | Account | Number | Parent | Members | Shares its resources with |
 | ------- | ------ | ------ | ------- | ------------------------- |
 | {{ cookiecutter.organization_name }} | _0000-0000-0000_ | | _the executives_ | _its members_ |
-{%- for name in departments %}
-| _{{ cookiecutter.organization_name }} {{ name }}_ | _0000-0000-000{{ loop.index }}_ | {{ cookiecutter.organization_name }} | _..._ | _its members_ |
-{%- endfor %}
+| _e.g. a department_ | _0000-0000-0001_ | {{ cookiecutter.organization_name }} | _..._ | _its members_ |
 
-**Ownership.** [`owners.yaml`](../owners.yaml) says which user applies, and so owns, each folder of `src/backoffice/`,
-in which account. Folders that it doesn't list are applied by the user who loads the repository.
+**Ownership.** [`owners.yaml`](../owners.yaml) says which user applies, and so owns, each folder of `src/`, in
+which account. Folders that it doesn't list are applied by the user who loads the repository.
 
-<!-- Say who owns each department's folder, and who owns its credentials (secrets/ and connections/), if that is
-someone else, e.g. IT, so that the people who use a connection never hold its password. -->
+<!-- A department that owns its resources has a subfolder in each kind's folder, e.g. src/core/secrets/hr/. Say who owns
+each one, and who owns the credentials, if that is someone else, e.g. IT, so that the people who use a connection never
+hold its password. -->
 
 ## Applications
 
@@ -65,7 +57,7 @@ someone else, e.g. IT, so that the people who use a connection never hold its pa
 
 | | |
 | --- | --- |
-| **Serves** | _the audience, and the folder: `src/frontoffice/` or `src/backoffice/<dept>/`_ |
+| **Serves** | _the audience: the public, or which of the organization's own people_ |
 | **Answers** | _three to five questions, as its users would put them; they become its example prompts and its tests_ |
 | **Must refuse** | _what it must decline, e.g. questions outside its subject, other departments' records_ |
 | **Tools** | _its plugins, and what each one looks up_ |
@@ -113,9 +105,9 @@ flowchart LR
 
 ```text
 src/              the manifests that a platform applies, and nothing else
-  core/           the organization and the platform resources it shares: accounts, users, budgets, providers, ...
-  backoffice/     what {{ cookiecutter.organization_name }}'s own people use{% if departments %}: {{ departments | join(', ') }}{% endif %}
-  frontoffice/    what the public uses: the website's assistants, tools, connections, Interviews and Catalogs
+  core/           who owns the resources, and what they share: accounts, users, budgets, Secrets, domains
+  backoffice/     what works behind the assistants: connections, plugins, searches, Guardrails, AI models, ...
+  frontoffice/    what people see and use: the assistants, Interviews and Catalogs
 data/             the data that scripts load, e.g. a database's SQL
 media/            the files that resources hand out
 scripts/          the scripts that a platform runs, listed in scripts.yaml
@@ -124,7 +116,7 @@ skills/           Agent Skills for working on this repository with an AI coding 
 tests/            the validation of every manifest on a Smarter platform
 ```
 
-Every SAM kind has a folder, named for the kind in the plural (`llm-clients/`, `plugins/sql/`, `connections/api/`), in
+Every SAM kind has one folder, named for the kind in the plural (`llm-clients/`, `plugins/sql/`, `connections/api/`), in
 one of the three groups: the README of each lists its folders. The folders are only for people: a platform applies
 manifests in the order of their kinds' dependencies. The checks choose the JSON Schema to validate a file against by
 its folder, so a manifest in an unexpected folder goes unchecked. Every resource is named
@@ -156,7 +148,7 @@ a resource whose manifest is removed or renamed stays until someone deletes it.
 ## Adding to {{ cookiecutter.project_name }}
 
 1. **Find the need.** Decide who uses the new resource: the organization, a department or the public. That decides its
-   folder under `src/`, its owner and its account. Add it to this document first.
+   owner and its account, and its kind decides its folder. Add it to this document first.
 2. **Copy a neighbour.** Start from a manifest of the same kind, here or in
    [Stackademy](https://github.com/smarter-sh/stackademy/tree/main/src), and keep its header comment, tags and
    annotations.

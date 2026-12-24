@@ -53,7 +53,7 @@ repos:
   # Each manifest must match the JSON Schema of its kind. The Smarter platform publishes them, in
   # https://github.com/smarter-sh/smarter/tree/main/smarter/smarter/apps/backoffice/api/v1/contract/sam
   # A manifest's kind is told by its folder, wherever that folder is under src/: every SAM kind has one, as the READMEs
-  # of src/core/, src/frontoffice/ and src/backoffice/ list them. A folder with no manifests yet is skipped.
+  # of src/core/, src/backoffice/ and src/frontoffice/ list them. A folder with no manifests yet is skipped.
   # SqlConnections and ApiConnections may be templates, *.yaml.tpl, which a platform fills in with its own address.
   # require_serial: check-jsonschema's download cache isn't safe for the parallel processes that pre-commit
   # otherwise starts: one can read the cached schema while another is still writing it.

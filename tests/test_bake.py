@@ -23,37 +23,38 @@ UNRENDERED = ("{{ cookiecutter", "{{cookiecutter", "{%")
 """Jinja markers that must not survive rendering."""
 SCHEMA_URL = re.compile(r"/contract/sam/(?P<kind>[A-Za-z]+)\.schema\.json$")
 """The url of a kind's JSON Schema, which Smarter publishes, with the kind's name in it."""
-SAM_KINDS = {
-    "Account",
-    "ApiConnection",
-    "ApiPlugin",
-    "Budget",
-    "Catalog",
-    "CustomDomain",
-    "FileLibraryPlugin",
-    "Guardrail",
-    "ImageSearchPlugin",
-    "Interview",
-    "LLMClient",
-    "LLMHost",
-    "LLMHostCompute",
-    "MCPClient",
-    "Orchestrator",
-    "Plugin",
-    "Prompt",
-    "Provider",
-    "Proxy",
-    "Secret",
-    "SkillPlugin",
-    "SmarterAuthToken",
-    "SqlConnection",
-    "SqlPlugin",
-    "User",
-    "Vectorsearch",
-    "Vectorstore",
-    "WebsearchPlugin",
+GROUPS = {
+    "core": {"Account", "Budget", "CustomDomain", "Secret", "SmarterAuthToken", "User"},
+    "backoffice": {
+        "ApiConnection",
+        "ApiPlugin",
+        "FileLibraryPlugin",
+        "Guardrail",
+        "ImageSearchPlugin",
+        "LLMHost",
+        "LLMHostCompute",
+        "MCPClient",
+        "Orchestrator",
+        "Plugin",
+        "Prompt",
+        "Provider",
+        "Proxy",
+        "SkillPlugin",
+        "SqlConnection",
+        "SqlPlugin",
+        "Vectorsearch",
+        "Vectorstore",
+        "WebsearchPlugin",
+    },
+    "frontoffice": {"Catalog", "Interview", "LLMClient"},
 }
-"""Every SAM kind, as ``SAMKinds`` in smarter-types defines them. Add a kind here, and a folder for it in the hook."""
+"""
+The kinds of each group of ``src/``: those of the apps in Smarter's group of the same name, ``smarter/apps/<group>/``.
+
+Add a new kind here, and a folder for it in the hook.
+"""
+SAM_KINDS = GROUPS["core"] | GROUPS["backoffice"] | GROUPS["frontoffice"]
+"""Every SAM kind, as ``SAMKinds`` in smarter-types defines them."""
 
 
 def bake(output: Path, **answers: str) -> Path:
@@ -64,7 +65,7 @@ def bake(output: Path, **answers: str) -> Path:
     as they do for a user.
 
     :param output: The directory to generate the repository in.
-    :param answers: Answers to the template's questions, by question name, e.g. ``backoffice_departments=""``.
+    :param answers: Answers to the template's questions, by question name, e.g. ``project_name="Northwind Help"``.
     :returns: The generated repository's directory, inside ``output``.
     :raises FailedHookException: when the pre-generation hook refuses an answer.
     """
@@ -163,26 +164,46 @@ class TestDefaults(unittest.TestCase):
 
     def test_groups(self):
         """
-        Test that the three groups of ``src/`` hold the kinds that belong to them.
+        Test that every kind has exactly one folder, in its own group.
 
-        The organization's and the platform's kinds are in ``core/``, Interviews and Catalogs only in
-        ``frontoffice/``, Orchestrators only in the departments of ``backoffice/``.
-
-        :raises AssertionError: when a kind is in the wrong group, or missing from one.
+        :raises AssertionError: when a kind is in the wrong group, or has a folder in several.
         """
         found = kind_folders(self.project)
-        self.assertEqual(found["Account"], {"src/core/accounts"})
-        self.assertEqual(found["Provider"], {"src/core/providers"})
-        self.assertEqual(found["Interview"], {"src/frontoffice/interviews"})
-        self.assertEqual(found["Orchestrator"], {"src/backoffice/it/orchestrators", "src/backoffice/hr/orchestrators"})
-        self.assertEqual(
-            found["LLMClient"],
-            {"src/frontoffice/llm-clients", "src/backoffice/it/llm-clients", "src/backoffice/hr/llm-clients"},
-        )
-        self.assertEqual(
-            found["Secret"],
-            {"src/core/secrets", "src/frontoffice/secrets", *{f"src/backoffice/{d}/secrets" for d in ("it", "hr")}},
-        )
+        for group, kinds in GROUPS.items():
+            for kind in sorted(kinds):
+                with self.subTest(kind=kind):
+                    self.assertEqual(len(found[kind]), 1, found[kind])
+                    self.assertTrue(min(found[kind]).startswith(f"src/{group}/"), found[kind])
+
+    def test_architecture_skill_lists_every_folder(self):
+        """
+        Test that the skill that App Builder reads puts each folder in the group that the repository has it in.
+
+        :raises AssertionError: when a folder is missing from its group's line, or is on another's.
+        """
+        text = (self.project / "skills" / "smarter-app-architecture" / "SKILL.md").read_text()
+        section = text.split("## Where a manifest goes")[1].split("A department that owns")[0]
+        # each group is one item of the list: "- `src/<group>/`, what it is for: `<folder>/`, `<folder>/` ...".
+        items = {re.match(r"`src/(\w+)/`", item).group(1): item for item in section.split("\n- ")[1:]}
+        listed = {f"src/{group}/{path}" for group, item in items.items() for path in re.findall(r"`([a-z/-]+)/`", item)}
+        listed -= {f"src/{group}/src/{group}" for group in items}
+        folders = {folder for found in kind_folders(self.project).values() for folder in found}
+        self.assertEqual(listed, folders)
+
+    def test_a_departments_subfolder_is_checked(self):
+        """
+        Test that a manifest in a subfolder, e.g. a department's, is validated as its kind.
+
+        :raises AssertionError: when the Secret hook's pattern misses it.
+        """
+        config = yaml.safe_load((self.project / ".pre-commit-config.yaml").read_text())
+        hooks = [hook for repo in config["repos"] for hook in repo["hooks"] if hook["id"] == "check-jsonschema"]
+        kinds = [
+            SCHEMA_URL.search(hook["args"][-1]).group("kind")
+            for hook in hooks
+            if re.search(hook["files"], "src/core/secrets/hr/payroll.yaml")
+        ]
+        self.assertEqual(kinds, ["Secret"])
 
     def test_readmes_list_every_folder(self):
         """
@@ -195,8 +216,8 @@ class TestDefaults(unittest.TestCase):
                 parts = folder.split("/")
                 group = self.project / "src" / parts[1]
                 text = (group / "README.md").read_text()
-                in_group = "/".join(parts[3:] if parts[1] == "backoffice" else parts[2:])
-                self.assertIn(f"/{in_group}/`" if parts[1] == "backoffice" else f"`{in_group}/`", text, folder)
+                in_group = "/".join(parts[2:])
+                self.assertIn(f"`{in_group}/`", text, folder)
                 self.assertIn(f"| {kind} ", text, folder)
 
     def test_no_manifests(self):
@@ -396,24 +417,14 @@ class TestDefaults(unittest.TestCase):
             generated = self.project / "skills" / source.parent.name / "SKILL.md"
             self.assertEqual(generated.read_text(), source.read_text(), source.parent.name)
 
-    def test_design_lists_departments(self):
-        """
-        Test that the design document has a row for each department.
 
-        :raises AssertionError: when a department's folder isn't in ``docs/Design.md``.
-        """
-        design = (self.project / "docs/Design.md").read_text()
-        self.assertIn("`src/backoffice/it/`", design)
-        self.assertIn("`src/backoffice/hr/`", design)
-
-
-class TestNoDepartments(unittest.TestCase):
-    """Test a repository generated without departments: the backoffice's kinds are in ``src/backoffice/`` itself."""
+class TestOtherAnswers(unittest.TestCase):
+    """Test a repository generated with other answers than the defaults."""
 
     @classmethod
     def setUpClass(cls):
         """
-        Generate one repository without departments, and with other answers, for every test in the class.
+        Generate one repository with other answers for every test in the class.
 
         Sets ``cls.tmp``, the temporary directory, and ``cls.project``, the generated repository.
         """
@@ -422,7 +433,6 @@ class TestNoDepartments(unittest.TestCase):
             Path(cls.tmp.name),
             project_name="Northwind Help",
             organization_name="Northwind Traders",
-            backoffice_departments="",
             annotation_domain="northwind.example",
         )
 
@@ -430,16 +440,6 @@ class TestNoDepartments(unittest.TestCase):
     def tearDownClass(cls):
         """Remove the generated repository and its temporary directory."""
         cls.tmp.cleanup()
-
-    def test_backoffice_folders(self):
-        """
-        Test that the backoffice's folders are in ``src/backoffice/``, and its README names them so.
-
-        :raises AssertionError: when a department folder exists, or the README writes ``<dept>/``.
-        """
-        found = kind_folders(self.project)
-        self.assertEqual(found["Orchestrator"], {"src/backoffice/orchestrators"})
-        self.assertNotIn("<dept>", (self.project / "src/backoffice/README.md").read_text())
 
     def test_names(self):
         """
@@ -482,15 +482,13 @@ class TestAnswersChecked(unittest.TestCase):
 
     def test_bad_names(self):
         """
-        Test that a slug, a prefix and a department that Smarter's names don't allow are refused.
+        Test that a slug and a prefix that Smarter's names don't allow are refused.
 
         :raises AssertionError: when one of them is accepted.
         """
         self.assertRefused(project_slug="Not A Slug")
         self.assertRefused(resource_prefix="Acme-Support")
         self.assertRefused(resource_prefix="a" * 31)
-        self.assertRefused(backoffice_departments="it, Human Resources")
-        self.assertRefused(backoffice_departments="it, it")
 
     def test_bad_domain_and_owner(self):
         """

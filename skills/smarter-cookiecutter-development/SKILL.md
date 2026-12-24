@@ -29,10 +29,11 @@ own linters skip them.
 
 ## Adding a SAM kind
 
-1. Add it to `SAM_KINDS` in `tests/test_bake.py`, and to the tree of the skill `smarter-app-kinds`, on the branch of its
+1. Add it to its group in `GROUPS` in `tests/test_bake.py`, and to the tree of the skill `smarter-app-kinds`, on the branch of its
    purpose. App Builder has that skill in every prompt, so keep it short.
-2. Add its folder to `CORE`, `APPLICATION`, `FRONTOFFICE_ONLY` or `BACKOFFICE_ONLY` in `hooks/post_gen_project.py`,
-   with what goes in it, for the group's README.
+2. Add its folder to `CORE`, `BACKOFFICE` or `FRONTOFFICE` in `hooks/post_gen_project.py`, with what goes in it, for the
+   group's README. The group is that of its app in smarter, and a kind is in one group only. Add it to
+   "Where a manifest goes" in the skill `smarter-app-architecture`.
 3. Add a `check-jsonschema` hook for it to `{{cookiecutter.repository_name}}/.pre-commit-config.yaml`, matching
    `^src/(.+/)?<folder>/`, with the kind's schema from smarter's `main` branch.
 4. Update the tree in `README.md`.

@@ -29,7 +29,6 @@ ANSWERS = {
     "resource_prefix": {{ cookiecutter.resource_prefix | tojson }},
     "organization_name": {{ cookiecutter.organization_name | tojson }},
     "project_description": {{ cookiecutter.project_description | tojson }},
-    "backoffice_departments": {{ cookiecutter.backoffice_departments | tojson }},
     "annotation_domain": {{ cookiecutter.annotation_domain | tojson }},
     "github_owner": {{ cookiecutter.github_owner | tojson }},
 }
@@ -37,16 +36,6 @@ ANSWERS = {
 
 FREE_TEXT = ("project_name", "organization_name", "project_description")
 """The answers written into Markdown and YAML comments, where a line break would end them early."""
-
-
-def departments(answer: str) -> list[str]:
-    """
-    Split the answer to ``backoffice_departments`` into department folder names.
-
-    :param answer: The departments, separated by commas, e.g. ``it, hr``. May be empty.
-    :returns: The names, stripped of spaces, without empty ones, e.g. ``["it", "hr"]``.
-    """
-    return [name.strip() for name in answer.split(",") if name.strip()]
 
 
 def problems(answers: dict[str, str]) -> list[str]:
@@ -66,15 +55,6 @@ def problems(answers: dict[str, str]) -> list[str]:
         found.append(f"resource_prefix {prefix!r}: use lowercase letters and digits, in words separated by underscores")
     elif len(prefix) > PREFIX_LENGTH:
         found.append(f"resource_prefix {prefix!r}: use at most {PREFIX_LENGTH} characters")
-    names = departments(answers["backoffice_departments"])
-    for name in names:
-        if not SLUG.match(name):
-            found.append(
-                f"backoffice_departments {name!r}: name each department with lowercase letters and digits, "
-                "in words separated by hyphens"
-            )
-    if len(set(names)) != len(names):
-        found.append("backoffice_departments names a department twice")
     if not DOMAIN.match(answers["annotation_domain"]):
         found.append(f"annotation_domain {answers['annotation_domain']!r} is not a lowercase domain name")
     if not GITHUB_OWNER.match(answers["github_owner"]):

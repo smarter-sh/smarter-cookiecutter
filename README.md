@@ -32,7 +32,6 @@ Cookiecutter asks the questions below, then creates the repository in a folder o
 | `resource_prefix` | from the slug: `acme_support` | The prefix of every resource's name, which the docs give as the naming rule |
 | `organization_name` | Acme Corp | The organization, in the docs and the design document's account tree |
 | `project_description` | | The first line of the README and of the design document |
-| `backoffice_departments` | `it, hr` | A folder in `src/backoffice/` for each department, separated by commas; empty puts the backoffice's kind folders in `src/backoffice/` itself |
 | `annotation_domain` | from the slug: `acme-support.example` | The start of the keys of the resources' annotations |
 | `github_owner` | | The GitHub user or organization that owns the repository, for CODEOWNERS and the badges |
 
@@ -44,12 +43,11 @@ separated by underscores, before anything is generated.
 ```text
 acme-support/
   src/
-    core/            accounts, users, secrets, budgets, auth-tokens, providers, llm-hosts, llm-host-computes,
-                     custom-domains, proxies
-    frontoffice/     llm-clients, prompts, plugins/{static,sql,api,skill,websearch,image-search,files}, mcp-clients,
-                     connections/{sql,api}, secrets, vectorstores, vectorsearches, guardrails, interviews, catalogs
-    backoffice/
-      it/, hr/       the same as frontoffice, without interviews and catalogs, with orchestrators
+    core/            accounts, users, budgets, secrets, auth-tokens, custom-domains
+    backoffice/      connections/{sql,api}, plugins/{static,sql,api,skill,websearch,image-search,files}, mcp-clients,
+                     vectorstores, vectorsearches, guardrails, orchestrators, prompts, providers, proxies, llm-hosts,
+                     llm-host-computes
+    frontoffice/     llm-clients, interviews, catalogs
   data/              data that scripts load
   media/             files that resources hand out
   scripts/           scripts.yaml: the scripts a platform runs when it loads the repository (none yet)
@@ -63,7 +61,7 @@ acme-support/
   CLAUDE.md, README.md, Makefile, pyproject.toml, requirements.txt, .gitignore, .yamllint.yaml
 ```
 
-Every SAM kind has a folder in one of the three groups of `src/`, and each group has a README that lists its folders
+Every SAM kind has one folder, in the group of its app in Smarter: `core`, `backoffice` or `frontoffice`. Each group has a README that lists its folders
 and their kinds. Empty folders hold a `.gitkeep`, so that git keeps them.
 
 ## Work on the template

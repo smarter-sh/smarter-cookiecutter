@@ -16,10 +16,11 @@ generated repository, not instructions for this one.
 
 1. **Never run git write commands.** "Write a git commit" means print the command as text.
 2. **The template generates no manifests.** It sets up the structure; the user writes the manifests.
-3. **Every SAM kind has a folder** in `src/core/`, `src/backoffice/` or `src/frontoffice/`, and a hook in the generated
+3. **Every SAM kind has exactly one folder**, in `src/core/`, `src/backoffice/` or `src/frontoffice/`, whichever group its
+   app is in under `smarter/smarter/apps/` in smarter, and a hook in the generated
    `.pre-commit-config.yaml` that validates it against the kind's schema. The folders are listed once, in
-   `hooks/post_gen_project.py`; `tests/test_bake.py` lists the kinds (`SAM_KINDS`, as `SAMKinds` in smarter-types
-   defines them); and the skill `smarter-app-kinds` describes each. A new kind changes all four.
+   `hooks/post_gen_project.py`; `tests/test_bake.py` lists the kinds by group (`GROUPS`, the kinds of
+   `SAMKinds` in smarter-types); and the skill `smarter-app-kinds` describes each. A new kind changes all four.
 4. **Run the tests yourself** after any change: `make test`, and `make lint-generated` for any change to what is
    generated. Report failures honestly.
 5. **The generated `smarter-app-*` skills hold no Jinja**, so that every repository, and App Builder in Smarter's web

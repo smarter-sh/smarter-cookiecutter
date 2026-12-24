@@ -51,14 +51,18 @@ holds a department's confidential data more widely than that department.
 
 ## Where a manifest goes
 
-- `src/frontoffice/`: what the public uses.
-- `src/backoffice/<department>/`: what one department's own people use.
-- `src/core/`: the organization itself: budgets, custom domains, providers.
+Each kind has one folder. Who uses a resource doesn't change where its manifest goes.
 
-Inside, use one folder for each kind: `llm-clients/`, `plugins/static/`, `plugins/sql/`, `plugins/api/`,
-`plugins/skill/`, `plugins/websearch/`, `plugins/image-search/`, `plugins/files/`, `connections/sql/`,
-`connections/api/`, `mcp-clients/`, `vectorstores/`, `vectorsearches/`, `guardrails/`, `interviews/` and `catalogs/`. A
-department also has `orchestrators/`.
+- `src/frontoffice/`, what people see and use: `llm-clients/`, `interviews/` and `catalogs/`. Nothing else.
+- `src/core/`, who owns the resources and what they share: `accounts/`, `users/`, `budgets/`, `secrets/`, `auth-tokens/`
+  and `custom-domains/`.
+- `src/backoffice/`, what works behind the assistants: `connections/sql/`, `connections/api/`, `plugins/static/`,
+  `plugins/sql/`, `plugins/api/`, `plugins/skill/`, `plugins/websearch/`, `plugins/image-search/`, `plugins/files/`,
+  `mcp-clients/`, `vectorstores/`, `vectorsearches/`, `guardrails/`, `orchestrators/`, `prompts/`, `providers/`,
+  `proxies/`, `llm-hosts/` and `llm-host-computes/`.
+
+A department that owns resources of its own gets a subfolder in each folder that it needs, e.g. `src/core/secrets/hr/`, and
+`owners.yaml` says who owns it.
 
 One file holds one resource. `metadata.name` is in snake_case and starts with the app's own prefix, so that it can't
 collide with somebody else's, e.g. `clinic_front_desk`. The file has the same name with hyphens,
