@@ -12,10 +12,9 @@ project is for. Load the `smarter-app-*` skill for the kind of resource before y
 ## Where a manifest goes
 
 The READMEs in `src/core/`, `src/backoffice/` and `src/frontoffice/` list each folder and its kind. Put a manifest in
-the folder of its kind, because the checks choose the JSON Schema by the folder: `secrets/`, `connections/sql/` or
-`plugins/skill/` means the same kind under `src/frontoffice/` and in every department of `src/backoffice/`. For a
-kind that has no folder yet, add one,
-add its hook to `.pre-commit-config.yaml` (copy one, and change the folder and the schema's url), and add it to the
+the folder of its kind, because the checks choose the JSON Schema by the folder. Each kind has one folder, whoever uses
+the resource: a Secret is always in `src/core/secrets/`, and an assistant in `src/frontoffice/llm-clients/`. A department
+that owns resources has subfolders, e.g. `src/core/secrets/hr/`. For a kind that has no folder yet, add one, add its hook to `.pre-commit-config.yaml` (copy one, and change the folder and the schema's url), and add it to the
 folder's README.
 
 ## Writing a manifest

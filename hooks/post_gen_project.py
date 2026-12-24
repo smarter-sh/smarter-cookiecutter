@@ -1,12 +1,14 @@
 """
 Finish the generated project.
 
-Create ``src/``, with a folder for every SAM kind in one of its three groups, ``core/``, ``backoffice/`` and
+Create ``src/``, with one folder for every SAM kind, in one of its three groups, ``core/``, ``backoffice/`` and
 ``frontoffice/``, and a README in each group that lists its folders. Then link ``.claude/skills`` to ``skills/``, install
 the rules of what an AI agent may do, and print the next steps.
 
-The folders are listed once, here, in :data:`CORE`, :data:`APPLICATION`, :data:`FRONTOFFICE_ONLY` and
-:data:`BACKOFFICE_ONLY`, so the folders and the READMEs that describe them can't disagree. The template's tests check
+A kind's group is that of its app in Smarter, ``smarter.apps.core``, ``smarter.apps.backoffice`` or
+``smarter.apps.frontoffice``, so a person finds a resource in the same place in both.
+
+The folders are listed once, here, in :data:`CORE`, :data:`BACKOFFICE` and :data:`FRONTOFFICE`, so the folders and the READMEs that describe them can't disagree. The template's tests check
 that every SAM kind has a folder, and that ``.pre-commit-config.yaml`` validates each folder against its kind's schema.
 
 Cookiecutter renders this file with the answers, then runs it in the generated project's root.
@@ -17,8 +19,6 @@ import shutil
 from pathlib import Path
 from typing import NamedTuple
 
-DEPARTMENTS = {{ cookiecutter.backoffice_departments | tojson }}
-"""The answer to ``backoffice_departments``: department folder names, separated by commas."""
 REPOSITORY = {{ cookiecutter.repository_name | tojson }}
 """The generated repository's directory name."""
 ORGANIZATION = {{ cookiecutter.organization_name | tojson }}
@@ -43,20 +43,16 @@ class KindFolder(NamedTuple):
 CORE = (
     KindFolder("accounts", "Account", "One per account, e.g. the organization and each department, with its parent"),
     KindFolder("users", "User", "The people who may sign in, and the accounts each belongs to"),
-    KindFolder("secrets", "Secret", "The Secrets that the organization's own resources need, e.g. its users' password"),
     KindFolder("budgets", "Budget", "Limits on what the resources they list may spend on AI"),
+    KindFolder("secrets", "Secret", "Every password, key and token that the other resources name"),
     KindFolder("auth-tokens", "SmarterAuthToken", "Smarter api keys, for programs that call the Smarter api"),
-    KindFolder("providers", "Provider", "AI providers, their api hosts and models"),
-    KindFolder("llm-hosts", "LLMHost", "Models that the organization hosts itself"),
-    KindFolder("llm-host-computes", "LLMHostCompute", "The compute that self-hosted models run on"),
     KindFolder("custom-domains", "CustomDomain", "The organization's own domains, for its deployed assistants"),
-    KindFolder("proxies", "Proxy", "Gateways that existing AI applications send their provider calls through"),
 )
-"""The folders of ``src/core/``: the organization, and the platform resources it shares."""
+"""The folders of ``src/core/``: who owns the resources, and the credentials and domains that they share."""
 
-APPLICATION = (
-    KindFolder("llm-clients", "LLMClient", "The assistants: their AI model, instructions, chat window and tools"),
-    KindFolder("prompts", "Prompt", "Chat sessions with an assistant"),
+BACKOFFICE = (
+    KindFolder("connections/sql", "SqlConnection", "How to reach a database"),
+    KindFolder("connections/api", "ApiConnection", "How to reach a web API"),
     KindFolder("plugins/static", "Plugin", "Fixed answers that an assistant's model may look up as tools"),
     KindFolder("plugins/sql", "SqlPlugin", "SQL queries that an assistant's model may call as tools"),
     KindFolder("plugins/api", "ApiPlugin", "Web API calls that an assistant's model may make as tools"),
@@ -65,55 +61,42 @@ APPLICATION = (
     KindFolder("plugins/image-search", "ImageSearchPlugin", "Image searches that an assistant's model may run"),
     KindFolder("plugins/files", "FileLibraryPlugin", "Libraries of files, from media/, that an assistant may hand out"),
     KindFolder("mcp-clients", "MCPClient", "Connections to MCP servers, whose tools an assistant may call"),
-    KindFolder("connections/sql", "SqlConnection", "How to reach a database"),
-    KindFolder("connections/api", "ApiConnection", "How to reach a web API"),
-    KindFolder("secrets", "Secret", "The passwords and keys that the connections name"),
     KindFolder("vectorstores", "Vectorstore", "Stores of documents, indexed for search by meaning"),
     KindFolder("vectorsearches", "Vectorsearch", "Searches of a vector store that an assistant's model may run"),
     KindFolder("guardrails", "Guardrail", "Checks on every message, e.g. redacting personal data"),
+    KindFolder("orchestrators", "Orchestrator", "Work that several assistants do together"),
+    KindFolder("prompts", "Prompt", "Chat sessions with an assistant"),
+    KindFolder("providers", "Provider", "AI providers, their api hosts and models"),
+    KindFolder("proxies", "Proxy", "Gateways that existing AI applications send their provider calls through"),
+    KindFolder("llm-hosts", "LLMHost", "Models that the organization hosts itself"),
+    KindFolder("llm-host-computes", "LLMHostCompute", "The compute that self-hosted models run on"),
 )
-"""The folders of an application: ``src/frontoffice/``, and each department of ``src/backoffice/``."""
+"""The folders of ``src/backoffice/``: what works behind the assistants."""
 
-FRONTOFFICE_ONLY = (
+FRONTOFFICE = (
+    KindFolder("llm-clients", "LLMClient", "The assistants: their AI model, instructions, chat window and tools"),
     KindFolder("interviews", "Interview", "Surveys, quizzes, bookings and other step-by-step conversations"),
     KindFolder("catalogs", "Catalog", "The items that an order Interview offers, with their prices"),
 )
-"""The folders that only ``src/frontoffice/`` has: what the public fills in and orders."""
-
-BACKOFFICE_ONLY = (KindFolder("orchestrators", "Orchestrator", "Work that several assistants do together"),)
-"""The folders that only a department of ``src/backoffice/`` has: work across its assistants."""
+"""The folders of ``src/frontoffice/``: what people see and use."""
 
 INTRODUCTIONS = {
     "core": (
-        f"The organization itself, and the platform resources it shares: the accounts that own {ORGANIZATION}'s "
-        "resources, the people who may sign in, the AI budgets, and the providers, models, domains and proxies that "
-        "the applications use. A platform applies these first, because the other folders' resources belong to them, "
-        "and only a Smarter administrator may apply most of them, e.g. with `manage.py load_from_github`."
-    ),
-    "frontoffice": (
-        f"What {ORGANIZATION}'s public uses: the assistants of its website, the tools they call, the connections "
-        "those tools use, the Secrets those connections need, and the Interviews and Catalogs that people fill in."
+        f"Who owns {ORGANIZATION}'s resources, and what they all share: the accounts, the people who may sign in, the AI "
+        "budgets, every Secret, and the organization's own domains. Only a Smarter administrator may apply Accounts, "
+        "Users and Budgets, e.g. with `manage.py load_from_github`."
     ),
     "backoffice": (
-        f"What {ORGANIZATION}'s own people use: one folder per department, each with its own assistants, the tools "
-        "they call, the connections to the department's data, and the Secrets those connections need. To keep a "
-        "department's resources in an account of its own, declare the account in `src/core/accounts/`, and give the "
-        "department's folder an owner in `owners.yaml`, at the repository's root: a platform that loads the repository "
-        "then applies the folder as that owner, in that account. The web console's Apply page skips an owned folder. "
-        "To add a department, copy a department's folder."
+        "What works behind the assistants: the connections to databases and other systems, the tools and searches that "
+        "use them, the Guardrails, the Orchestrators, and the AI models. People never see these resources: they see an "
+        "assistant, which names them."
+    ),
+    "frontoffice": (
+        "What people see and use, whether they are the public or the organization's own employees: the assistants, and "
+        "the Interviews and Catalogs that people fill in and order from."
     ),
 }
 """The first paragraph of each group's README, by group."""
-
-
-def departments(answer: str) -> list[str]:
-    """
-    Split the answer to ``backoffice_departments`` into department folder names.
-
-    :param answer: The departments, separated by commas, e.g. ``it, hr``. May be empty.
-    :returns: The names, stripped of spaces, without empty ones, e.g. ``["it", "hr"]``.
-    """
-    return [name.strip() for name in answer.split(",") if name.strip()]
 
 
 def create_folders(base: Path, folders: tuple[KindFolder, ...]) -> None:
@@ -131,16 +114,15 @@ def create_folders(base: Path, folders: tuple[KindFolder, ...]) -> None:
         (path / ".gitkeep").touch()
 
 
-def readme(group: str, folders: tuple[KindFolder, ...], location: str) -> str:
+def readme(group: str, folders: tuple[KindFolder, ...]) -> str:
     """
     Write a group's README: what the group is for, and a table of its folders and their kinds.
 
     :param group: The group, ``core``, ``frontoffice`` or ``backoffice``.
-    :param folders: The folders of each of its applications, or of the group itself.
-    :param location: How the table writes a folder's location, with ``{path}`` for the folder, e.g. ``<dept>/{path}/``.
+    :param folders: The group's folders.
     :returns: The README, in Markdown.
     """
-    rows = [(f"`{location.format(path=f.path)}`", f.kind, f.holds) for f in folders]
+    rows = [(f"`{f.path}/`", f.kind, f.holds) for f in folders]
     widths = [max(len(row[i]) for row in rows + [("Folder", "Kind", "What goes in it")]) for i in range(3)]
 
     def line(cells: tuple[str, str, str]) -> str:
@@ -159,29 +141,24 @@ def readme(group: str, folders: tuple[KindFolder, ...], location: str) -> str:
         + "\n".join(table)
         + "\n\nEach folder holds manifests of one kind, which the checks validate against that kind's JSON Schema: see "
         f"`.pre-commit-config.yaml`. Name each resource `{PREFIX}_<what it is>`, and its file the same in hyphens, e.g. "
-        f"`{PREFIX}_catalog_db` in `connections/sql/{SLUG}-catalog-db.yaml`.\n"
+        f"`{PREFIX}_catalog_db` in `src/backoffice/connections/sql/{SLUG}-catalog-db.yaml`.\n\n"
+        "A folder may have subfolders, e.g. one per department. Give a subfolder an owner in `owners.yaml`, at the "
+        "repository's root, to keep its resources in an account of their own: a platform that loads the repository then "
+        "applies them as that owner. The web console's Apply page skips an owned folder.\n"
     )
 
 
-def create_src(root: Path, names: list[str]) -> None:
+def create_src(root: Path) -> None:
     """
-    Create ``src/``: a folder for every SAM kind in ``core/``, ``frontoffice/`` and each department of ``backoffice/``.
-
-    Without departments, the backoffice folders are created in ``src/backoffice/`` itself.
+    Create ``src/``: a folder for every SAM kind, in ``core/``, ``backoffice/`` or ``frontoffice/``, and their READMEs.
 
     :param root: The generated repository.
-    :param names: The departments' folder names, or none.
     """
-    src = root / "src"
-    create_folders(src / "core", CORE)
-    create_folders(src / "frontoffice", APPLICATION + FRONTOFFICE_ONLY)
-    backoffice = src / "backoffice"
-    for department in [backoffice / name for name in names] or [backoffice]:
-        create_folders(department, APPLICATION + BACKOFFICE_ONLY)
-    (src / "core" / "README.md").write_text(readme("core", CORE, "{path}/"))
-    (src / "frontoffice" / "README.md").write_text(readme("frontoffice", APPLICATION + FRONTOFFICE_ONLY, "{path}/"))
-    location = "<dept>/{path}/" if names else "{path}/"
-    (backoffice / "README.md").write_text(readme("backoffice", APPLICATION + BACKOFFICE_ONLY, location))
+    groups = {"core": CORE, "backoffice": BACKOFFICE, "frontoffice": FRONTOFFICE}
+    for group, folders in groups.items():
+        folder = root / "src" / group
+        create_folders(folder, folders)
+        (folder / "README.md").write_text(readme(group, folders))
 
 
 def link_skills(root: Path) -> None:
@@ -242,7 +219,7 @@ def main() -> None:
     """Finish the generated project, in the current directory, and print the next steps."""
     root = Path.cwd()
     remove_caches(root)
-    create_src(root, departments(DEPARTMENTS))
+    create_src(root)
     link_skills(root)
     install_permissions(root)
     print(f"""

@@ -89,9 +89,10 @@ repositories can open. Read the Decision section. Its Status says whether it is 
 
 1. **Never commit a real secret.** A Secret's manifest holds a placeholder; the real value goes in a `*.private.yaml`
    copy, which `.gitignore` keeps out of git. No API keys, tokens or private hostnames anywhere else either.
-2. **Only `src/` holds manifests that a platform applies.** `src/core/` is the organization, `src/backoffice/<dept>/`
-   the departments, `src/frontoffice/` the public. Everything else is listed in `.smarterignore`.
-3. **One kind per folder**, as the READMEs in `src/core/`, `src/backoffice/` and `src/frontoffice/` list them: the
+2. **Only `src/` holds manifests that a platform applies.** `src/core/` has who owns the
+   resources and what they share, `src/backoffice/` what works behind the assistants, and `src/frontoffice/` what people
+   see and use. Everything else is listed in `.smarterignore`.
+3. **One folder per kind, and one kind per folder**, as the READMEs in `src/core/`, `src/backoffice/` and `src/frontoffice/` list them: the
    checks tell a manifest's kind by its folder. A new kind needs a hook in `.pre-commit-config.yaml`.
 4. **Names**: every resource is `{{ cookiecutter.resource_prefix }}_<what it is>`, in lowercase words separated by underscores, and its
    file the same in hyphens. Annotation keys start with `{{ cookiecutter.annotation_domain }}/`.

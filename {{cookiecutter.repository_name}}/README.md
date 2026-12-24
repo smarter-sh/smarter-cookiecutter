@@ -71,9 +71,9 @@ The Makefile holds the commands for working on the repository from your own comp
 
 | Path | What's in it |
 | ---- | ------------ |
-| [`src/core/`](src/core/) | The organization: its accounts, the people who may sign in, the AI providers and budgets, custom domains |
-| [`src/backoffice/`](src/backoffice/) | What {{ cookiecutter.organization_name }}'s own people use: one folder per department, with its assistants, tools and connections |
-| [`src/frontoffice/`](src/frontoffice/) | What the public uses: the website's assistants, their tools, connections and Secrets, Interviews and Catalogs |
+| [`src/core/`](src/core/) | Who owns the resources, and what they share: accounts, the people who may sign in, AI budgets, Secrets, custom domains |
+| [`src/backoffice/`](src/backoffice/) | What works behind the assistants: connections, plugins, MCP clients, document searches, Guardrails, Orchestrators and AI models |
+| [`src/frontoffice/`](src/frontoffice/) | What people see and use: the assistants, Interviews and Catalogs |
 | [`data/`](data/) | Data that the scripts load, e.g. the SQL that creates a database the tools read |
 | [`media/`](media/) | Files that resources hand out, e.g. the documents of a FileLibraryPlugin |
 | [`scripts/`](scripts/) | Scripts that a platform runs when it loads the repository, listed in [`scripts.yaml`](scripts/scripts.yaml) |
@@ -87,7 +87,7 @@ The Makefile holds the commands for working on the repository from your own comp
 | [`CLAUDE.md`](CLAUDE.md) | The rules of the repository, for an AI coding agent |
 | [`pyproject.toml`](pyproject.toml), [`requirements.txt`](requirements.txt) | The project's description, and the Python packages for working on it |
 
-Every kind of Smarter resource has a folder in one of the three groups of `src/`, and each group has a README that
+Every kind of Smarter resource has one folder, in one of the three groups of `src/`, and each group has a README that
 lists its folders and the kind each one holds. The folders are empty, with a `.gitkeep` so that git keeps them.
 
 ## Build the project
@@ -96,7 +96,7 @@ lists its folders and the kind each one holds. The folders are empty, with a `.g
    are, and who owns what. The manifests follow from it.
 2. **Write the manifests**, each in the folder of its kind. Name every resource `{{ cookiecutter.resource_prefix }}_<what it is>`, and its
    file the same in hyphens, e.g. `{{ cookiecutter.resource_prefix }}_catalog_db` in
-   `src/frontoffice/connections/sql/{{ cookiecutter.project_slug }}-catalog-db.yaml`. Start each file with a comment on what the resource does.
+   `src/backoffice/connections/sql/{{ cookiecutter.project_slug }}-catalog-db.yaml`. Start each file with a comment on what the resource does.
    Copy from Stackademy's, or from the examples in the
    [Smarter Manifest extension for VS Code](https://marketplace.visualstudio.com/items?itemName=Querium.smarter-manifest),
    which also checks them as you type.
@@ -108,7 +108,7 @@ that already exist:
 
 ```mermaid
 flowchart LR
-    S["🔑 Secret<br/>secrets/"] --> C["🔌 SqlConnection<br/>connections/sql/"] --> P["🛠️ SqlPlugin<br/>plugins/sql/"] --> L["💬 LLMClient<br/>llm-clients/"]
+    S["🔑 Secret<br/>core/secrets/"] --> C["🔌 SqlConnection<br/>backoffice/connections/sql/"] --> P["🛠️ SqlPlugin<br/>backoffice/plugins/sql/"] --> L["💬 LLMClient<br/>frontoffice/llm-clients/"]
 ```
 
 ### Annotations
@@ -140,7 +140,7 @@ recognize every password.
   and the rest is still applied.
 - **One file at a time.** In the web console's **Apply Manifest** page, drop a file on the drop zone.
 - **As the platform.** A Smarter administrator loads the whole repository with `manage.py load_from_github`: it runs
-  the `pre` scripts in `scripts/scripts.yaml`, applies `src/core/`, then every folder as its owner in `owners.yaml`,
+  the `pre` scripts in `scripts/scripts.yaml`, applies the manifests in the order of their dependencies, each folder as its owner in `owners.yaml`,
   then runs the `post` scripts.
 
 Resources are private to the user who applies them, unless their manifest says `sharing: shared` under `spec`, which

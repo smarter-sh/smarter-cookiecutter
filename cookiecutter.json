@@ -5,7 +5,6 @@
   "resource_prefix": "{{ cookiecutter.project_slug | replace('-', '_') }}",
   "organization_name": "Acme Corp",
   "project_description": "AI applications that answer questions from our own data.",
-  "backoffice_departments": "it, hr",
   "annotation_domain": "{{ cookiecutter.project_slug }}.example",
   "github_owner": "your-github-account",
   "__prompts__": {
@@ -15,7 +14,6 @@
     "resource_prefix": "The prefix that every resource's name will start with: lowercase letters, digits and underscores",
     "organization_name": "The organization the project belongs to",
     "project_description": "One sentence on what the project is for",
-    "backoffice_departments": "The departments that get a folder of their own in src/backoffice/, separated by commas (empty for none)",
     "annotation_domain": "A domain your organization controls, which starts the keys of your resources' annotations",
     "github_owner": "The GitHub user or organization that will own the repository"
   }
