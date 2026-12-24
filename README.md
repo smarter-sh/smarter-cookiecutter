@@ -54,7 +54,7 @@ acme-support/
   media/             files that resources hand out
   scripts/           scripts.yaml: the scripts a platform runs when it loads the repository (none yet)
   docs/              Design.md, a design document to fill in, and tutorials/
-  skills/            an Agent Skill for working on the repository with an AI coding agent
+  skills/            Agent Skills: designing an application, and writing each kind of manifest
   tests/             validates every manifest on a Smarter platform
   owners.yaml        which user, in which account, applies each folder (none yet)
   .smarterignore     every folder but src/, which a platform never applies

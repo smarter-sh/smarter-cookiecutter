@@ -8,8 +8,9 @@ repository's root, holds the rules for every task.
 | ---------------------------------- | ------------------------------------- |
 | `smarter-cookiecutter-development` | You're making any change. Start here. |
 
-The generated repository has its own skill, in `{{cookiecutter.repository_name}}/skills/`. It is part of the template's
-output.
+The generated repository has skills of its own, in `{{cookiecutter.repository_name}}/skills/`: how to design an
+application and write each kind of manifest. They are part of the template's output, and Smarter's App Builder works from
+them too.
 
 ## Security
 

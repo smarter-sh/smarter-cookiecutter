@@ -13,7 +13,9 @@ Read `CLAUDE.md` for the rules.
 | ---- | ---------- |
 | `cookiecutter.json` | The questions, their defaults (some derived from earlier answers with Jinja) and their prompts |
 | `hooks/pre_gen_project.py` | Refuses answers that break Smarter's naming rules, before anything is generated |
-| `hooks/post_gen_project.py` | Creates `src/`: every kind's folder, with a `.gitkeep`, and each group's README; links `.claude/skills` |
+| `hooks/post_gen_project.py` | Creates `src/`: every kind's folder, with a `.gitkeep`, and each group's README; links `.claude/skills`; installs the agent's permissions |
+| `{{cookiecutter.repository_name}}/skills/smarter-app-*/` | How to design an application and write its manifests. Without Jinja |
+| `{{cookiecutter.repository_name}}/.claude/permissions.json` | What an AI agent may do; the hook renames it to `settings.local.json` |
 | `{{cookiecutter.repository_name}}/` | Every other generated file, rendered with Jinja |
 | `tests/test_bake.py` | Generates repositories with different answers, and checks them |
 
@@ -27,7 +29,8 @@ own linters skip them.
 
 ## Adding a SAM kind
 
-1. Add it to `SAM_KINDS` in `tests/test_bake.py`.
+1. Add it to `SAM_KINDS` in `tests/test_bake.py`, and to the tree of the skill `smarter-app-kinds`, on the branch of its
+   purpose. App Builder has that skill in every prompt, so keep it short.
 2. Add its folder to `CORE`, `APPLICATION`, `FRONTOFFICE_ONLY` or `BACKOFFICE_ONLY` in `hooks/post_gen_project.py`,
    with what goes in it, for the group's README.
 3. Add a `check-jsonschema` hook for it to `{{cookiecutter.repository_name}}/.pre-commit-config.yaml`, matching

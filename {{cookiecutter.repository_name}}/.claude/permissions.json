@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./**)",
+      "Edit(./**)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch --show-current)",
+      "Bash(git remote -v)",
+      "Bash(make check)",
+      "Bash(make test)"
+    ],
+    "ask": [
+      "Edit(CLAUDE.md)",
+      "Edit(skills/**)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git push*)"
+    ],
+    "deny": [
+      "Edit(.claude/**)",
+      "Edit(.env)",
+      "Read(.env)",
+      "Read(**/*.private.yaml)",
+      "Bash(sudo *)",
+      "Bash(rm -rf *)",
+      "Bash(git reset*)",
+      "Bash(git restore*)",
+      "Bash(git stash*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git merge*)",
+      "Bash(git rebase*)",
+      "Bash(git tag -a*)",
+      "Bash(git tag -d*)",
+      "Bash(git -C * reset*)",
+      "Bash(aws *)",
+      "Bash(helm *)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(gh workflow run*)",
+      "Bash(gh release create*)",
+      "Bash(gh release delete*)",
+      "Bash(npm publish*)",
+      "Bash(make release*)",
+      "Bash(make deploy*)"
+    ]
+  }
+}

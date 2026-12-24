@@ -8,8 +8,9 @@ READMEs, and `{{cookiecutter.repository_name}}/` is everything else it generates
 like Stackademy (`../stackademy`), and follows Smarter's (`../smarter`) conventions.
 
 Detailed know-how lives in the Agent Skills under `skills/` (symlinked to `.claude/skills`). **Load
-`smarter-cookiecutter-development` first for any change.** The skill inside `{{cookiecutter.repository_name}}/skills/`
-is part of the template's output, for the generated repository, not instructions for this one.
+`smarter-cookiecutter-development` first for any change.** The `CLAUDE.md`, the skills and
+`.claude/permissions.json` inside `{{cookiecutter.repository_name}}/` are part of the template's output, for the
+generated repository, not instructions for this one.
 
 ## Hard rules
 
@@ -18,10 +19,12 @@ is part of the template's output, for the generated repository, not instructions
 3. **Every SAM kind has a folder** in `src/core/`, `src/backoffice/` or `src/frontoffice/`, and a hook in the generated
    `.pre-commit-config.yaml` that validates it against the kind's schema. The folders are listed once, in
    `hooks/post_gen_project.py`; `tests/test_bake.py` lists the kinds (`SAM_KINDS`, as `SAMKinds` in smarter-types
-   defines them). A new kind changes all three.
+   defines them); and the skill `smarter-app-kinds` describes each. A new kind changes all four.
 4. **Run the tests yourself** after any change: `make test`, and `make lint-generated` for any change to what is
    generated. Report failures honestly.
-5. **This repository is public.** No API keys, tokens, account ids or private hostnames.
+5. **The generated `smarter-app-*` skills hold no Jinja**, so that every repository, and App Builder in Smarter's web
+   console, reads exactly the same text. Check each claim in them against Smarter's code, schemas and ADRs.
+6. **This repository is public.** No API keys, tokens, account ids or private hostnames.
 
 ## Commit authorship
 
