@@ -1,6 +1,7 @@
 # smarter-cookiecutter
 
 [![Test](https://github.com/smarter-sh/smarter-cookiecutter/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/smarter-sh/smarter-cookiecutter/actions/workflows/test.yml)
+[![Latest Release](https://img.shields.io/github/v/release/smarter-sh/smarter-cookiecutter?label=release)](https://github.com/smarter-sh/smarter-cookiecutter/releases)
 [![Smarter](https://img.shields.io/badge/built%20for-Smarter-blue)](https://smarter.sh)
 
 A [Cookiecutter](https://cookiecutter.readthedocs.io) template that sets up a new GitHub repository for a
@@ -21,6 +22,7 @@ cookiecutter gh:smarter-sh/smarter-cookiecutter
 ```
 
 Cookiecutter asks the questions below, then creates the repository in a folder of its own, and prints the next steps.
+To generate from a given release of the template, add `--checkout v<version>`.
 
 ## The questions
 
@@ -76,6 +78,8 @@ make lint             # this repository's own hooks
 
 `cookiecutter.json` holds the questions, `hooks/` checks the answers and creates `src/`, and
 `{{cookiecutter.repository_name}}/` is everything else the template generates. See [CLAUDE.md](CLAUDE.md).
+
+semantic-release makes a release on each push to `main` that has a `fix` or `feat` commit.
 
 Smarter is community-supported open-source software. This template is licensed under the AGPL-3.0, as Smarter is;
 the repositories it generates are yours.

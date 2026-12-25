@@ -5,3 +5,5 @@ venv/
 .DS_Store
 .mypy_cache/
 build/
+node_modules/
+package-lock.json
