@@ -41,6 +41,15 @@ own linters skip them.
 `test_every_kind_has_a_folder`, `test_one_kind_per_folder` and `test_readmes_list_every_folder` check that the three
 agree.
 
+## Releases
+
+`.github/workflows/release.yml` runs semantic-release on each push to `main` (`release.config.js`). A `fix` or `perf` commit releases a
+patch, a `feat` a minor version, and other types release nothing. It updates `CHANGELOG.md`, commits it to `main`, tags the
+commit `v<version>` and creates the GitHub release. Never edit `CHANGELOG.md` or make a tag by hand.
+
+App Builder generates from one release, `SMARTER_APP_APPBUILDER_TEMPLATE_VERSION` in smarter
+(`smarter/smarter/common/conf/settings/llm.py`). Raise its default there after each release that App Builder should use.
+
 ## Testing
 
 - `make test`: the bake tests. Fast, and need no network.
