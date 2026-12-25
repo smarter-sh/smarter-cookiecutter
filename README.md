@@ -44,7 +44,7 @@ separated by underscores, before anything is generated.
 acme-support/
   src/
     core/            accounts, users, budgets, secrets, auth-tokens, custom-domains
-    backoffice/      connections/{sql,api}, plugins/{static,sql,api,skill,websearch,image-search,files}, mcp-clients,
+    backoffice/      databases, file-stores, connections/{sql,api}, plugins/{static,sql,api,skill,websearch,image-search,files}, mcp-clients,
                      vectorstores, vectorsearches, guardrails, orchestrators, prompts, providers, proxies, llm-hosts,
                      llm-host-computes
     frontoffice/     llm-clients, interviews, catalogs

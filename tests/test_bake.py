@@ -28,7 +28,9 @@ GROUPS = {
     "backoffice": {
         "ApiConnection",
         "ApiPlugin",
+        "Database",
         "FileLibraryPlugin",
+        "FileStore",
         "Guardrail",
         "ImageSearchPlugin",
         "LLMHost",

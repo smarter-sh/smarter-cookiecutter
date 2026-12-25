@@ -1,6 +1,6 @@
 ---
 name: smarter-app-kinds
-description: The catalogue of every kind of Smarter resource, as a tree by purpose. Open it first, whenever you are designing - before you propose a design, add a capability, or say that something can't be done. Covers what each kind is for, which kinds belong together (assistants, tools, information retrieval, files, credentials, safeguards, models, organization), what an LLMClient does by a setting instead of a kind, when to use a Smarter Extension, e.g. for a weather forecast, and kinds that are easily confused.
+description: The catalogue of every kind of Smarter resource, as a tree by purpose. Open it first, whenever you are designing - before you propose a design, add a capability, or say that something can't be done. Covers what each kind is for, which kinds belong together (assistants, tools, information retrieval, databases, files, credentials, safeguards, models, organization), what an LLMClient does by a setting instead of a kind, when to use a Smarter Extension, e.g. for a weather forecast, and kinds that are easily confused.
 ---
 
 # The catalogue of Smarter's kinds
@@ -29,8 +29,9 @@ An application
 │   │   ├── Plugin ............ fixed facts, e.g. opening hours
 │   │   └── SkillPlugin ....... a procedure or a style guide, which the model reads when it needs it
 │   ├── Records in a database
-│   │   ├── SqlConnection ..... where the database is, and how to sign in
-│   │   └── SqlPlugin ......... one query that an assistant may run, through a SqlConnection
+│   │   ├── Database .......... a new database of the app's own, which Smarter creates, with its SqlConnection
+│   │   ├── SqlConnection ..... where an existing database is, and how to sign in
+│   │   └── SqlPlugin ......... one statement that an assistant may run: a query, or a change to rows
 │   ├── Other systems
 │   │   ├── ApiConnection ..... where a web API is, and how to sign in
 │   │   ├── ApiPlugin ......... one call that an assistant may make, through an ApiConnection
@@ -39,7 +40,8 @@ An application
 │   │   ├── Vectorstore ....... the documents, prepared for searching
 │   │   └── Vectorsearch ...... a way of searching one Vectorstore
 │   ├── Files
-│   │   └── FileLibraryPlugin . shows people files, images or documents from the organization's own storage
+│   │   ├── FileStore ......... a new private folder of the app's own, for the text files that it writes
+│   │   └── FileLibraryPlugin . shows files of the organization's, or reads, writes or deletes those of a FileStore
 │   └── The public web
 │       ├── WebsearchPlugin ... finds current web pages
 │       └── ImageSearchPlugin . finds pictures
@@ -103,6 +105,11 @@ write the Python, the person needn't know any, and the platform's administrator 
 - **An Extension and an ApiPlugin.** If an installed Extension already offers it, e.g. the weather, use the Extension: it
   needs no connection or credential of the app's. For a system of the organization's own, or a service that no
   Extension covers, a web API needs only an ApiConnection and an ApiPlugin, and no programmer.
+- **Database and SqlConnection.** When the organization already has the database, write a SqlConnection to it. When the
+  app needs a new one, write a Database: Smarter creates it, with its logins, their Secrets and a SqlConnection of the
+  same name, so never write those three yourself.
+- **Database and FileStore.** Records with fields, which people look up, count or change, go in a Database. A whole text,
+  such as a letter or a report, goes in a FileStore.
 - **A connection comes with a plugin.** The connection says where a system is, and the plugin what may be asked of it. One
   connection serves many plugins.
 - **Vectorstore and Vectorsearch.** The first holds the documents. An assistant uses the second.

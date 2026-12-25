@@ -1,6 +1,6 @@
 ---
 name: smarter-app-data-and-tools
-description: Connect an assistant to information and systems. Use when it needs facts, a database, a web API, an MCP server, documents, files or web search, or when a connection needs a password or an API key. Covers SqlPlugin, ApiPlugin, static Plugin, SkillPlugin, connections, Secrets, MCPClient, Vectorstore and Vectorsearch, how to describe a tool so that the model uses it correctly, and the least access that works.
+description: Connect an assistant to information and systems. Use when it needs facts, a database, a web API, an MCP server, documents, files or web search, or when a connection needs a password or an API key. Covers a Database or a FileStore of the app's own, SqlPlugin, ApiPlugin, static Plugin, SkillPlugin, connections, Secrets, MCPClient, Vectorstore and Vectorsearch, how to describe a tool so that the model uses it correctly, and the least access that works.
 ---
 
 # Giving an assistant information and tools
@@ -28,7 +28,22 @@ a question unexpectedly gets an assistant without its tool.
 
 `spec.prompt.systemRole` tells the model how to use what the plugin returns, e.g. "Quote the times exactly as they are."
 
-## A database: SqlConnection and SqlPlugin
+## A place for the app's own data: Database and FileStore
+
+An app that must still know something tomorrow, and has nowhere to keep it, gets a place of its own.
+
+- **Database** holds records with fields. Applying it creates a MariaDB database, two logins with their Secrets, and a
+  SqlConnection with the Database's name. SqlPlugins name that connection. Write no Secret or SqlConnection for it.
+- **FileStore** holds text files that the app writes. FileLibraryPlugins with the source `fileStore` use it, each with one
+  access: `read`, `write` or `delete`.
+- **Decide with the person when the data is deleted.** `spec.config.lifecycle` is required and has no default: after a
+  number of days without use, on a date, or never.
+- **Make the tables with numbered SQL scripts**, which the person reads and approves. A script that ran is never changed.
+  A later change is a new script. Design the tables before the plugins, whose statements name their columns.
+- A SqlPlugin that changes rows says `access: write`, and has one statement. For a change that could do harm, list the
+  plugin in the LLMClient's `approval.tools`.
+
+## A database that exists: SqlConnection and SqlPlugin
 
 - Ask for a database user that can only read, and only the tables that are needed. This is the most important safeguard,
   because it holds whatever the model does.
