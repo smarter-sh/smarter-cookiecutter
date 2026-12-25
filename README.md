@@ -22,7 +22,8 @@ cookiecutter gh:smarter-sh/smarter-cookiecutter
 ```
 
 Cookiecutter asks the questions below, then creates the repository in a folder of its own, and prints the next steps.
-To generate from a given release of the template, add `--checkout v<version>`.
+To generate from a given release of the template, add `--checkout v<version>`. The repository's `.smarter-cookiecutter`
+says which release it was generated from.
 
 ## The questions
 
@@ -58,6 +59,7 @@ acme-support/
   tests/             validates every manifest on a Smarter platform
   owners.yaml        which user, in which account, applies each folder (none yet)
   .smarterignore     every folder but src/, which a platform never applies
+  .smarter-cookiecutter     which release of this template generated the repository
   .pre-commit-config.yaml   checks every file, and every manifest against its kind's JSON Schema, by its folder
   .github/           the Checks and Test workflows, Dependabot and CODEOWNERS
   CLAUDE.md, README.md, Makefile, pyproject.toml, requirements.txt, .gitignore, .yamllint.yaml

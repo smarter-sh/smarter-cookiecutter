@@ -82,6 +82,7 @@ The Makefile holds the commands for working on the repository from your own comp
 | [`tests/`](tests/) | Validates every manifest on a Smarter platform |
 | [`owners.yaml`](owners.yaml) | Which user, in which account, applies each folder of `src/` |
 | [`.smarterignore`](.smarterignore) | The folders that Smarter never applies: all but `src/` |
+| [`.smarter-cookiecutter`](.smarter-cookiecutter) | The template that generated this repository, and its release |
 | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | The checks, which `make check` and the Checks workflow run |
 | [`.github/`](.github/) | The Checks and Test workflows, Dependabot, which keeps the packages and actions current, and CODEOWNERS |
 | [`CLAUDE.md`](CLAUDE.md) | The rules of the repository, for an AI coding agent |

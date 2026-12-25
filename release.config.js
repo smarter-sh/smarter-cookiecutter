@@ -3,7 +3,7 @@
  *
  * It reads the conventional commits since the last v* tag: a fix or perf releases a patch, a feat a
  * minor version, and a BREAKING CHANGE a major version. It adds the release's notes to
- * CHANGELOG.md, commits it, tags the commit v<version>, and creates the GitHub release. The tags
+ * CHANGELOG.md and its version to cookiecutter.json, commits both, tags the commit v<version>, and creates the GitHub release. The tags
  * let people, and App Builder in Smarter's web console, generate from a known version of the template:
  *
  *   cookiecutter gh:smarter-sh/smarter-cookiecutter --checkout v1.1.0
@@ -43,9 +43,15 @@ module.exports = {
     ],
     ["@semantic-release/changelog", { changelogFile: "CHANGELOG.md", changelogTitle: "# Changelog" }],
     [
+      // Write the release's version into cookiecutter.json, from which each generated repository gets
+      // its .smarter-cookiecutter. The next plugin commits it, and the release's tag is on that commit.
+      "@semantic-release/exec",
+      { prepareCmd: 'sed -i \'s/"_version": "[^"]*"/"_version": "${nextRelease.version}"/\' cookiecutter.json' },
+    ],
+    [
       "@semantic-release/git",
       {
-        assets: ["CHANGELOG.md"],
+        assets: ["CHANGELOG.md", "cookiecutter.json"],
         message: "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}",
       },
     ],
