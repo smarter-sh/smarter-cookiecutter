@@ -16,7 +16,9 @@ one is something that somebody must understand, pay for and keep up to date.
 | The app must | Use | Rather than |
 | ------------ | --- | ----------- |
 | Answer from a few facts that seldom change, e.g. opening hours | Plugin (static) | A database for one page of text |
-| Answer from records in a database | SqlPlugin and SqlConnection | Copying the records into a Plugin, where they go stale |
+| Answer from records in a database that exists | SqlPlugin and SqlConnection | Copying the records into a Plugin, where they go stale |
+| Keep records of the app's own, e.g. bookings | Database and SqlPlugins | A SqlConnection to a database that somebody must make first |
+| Keep texts that the app writes, e.g. letters | FileStore and FileLibraryPlugins | Long texts in a database's rows |
 | Read from, or write to, another system that has a web API | ApiPlugin and ApiConnection | SQL against that system's own database |
 | Use a service that offers an MCP server | MCPClient | An ApiPlugin for each of its calls |
 | Find passages in many documents, by meaning | Vectorstore and Vectorsearch | Long documents in a system prompt |
@@ -56,10 +58,13 @@ Each kind has one folder. Who uses a resource doesn't change where its manifest 
 - `src/frontoffice/`, what people see and use: `llm-clients/`, `interviews/` and `catalogs/`. Nothing else.
 - `src/core/`, who owns the resources and what they share: `accounts/`, `users/`, `budgets/`, `secrets/`, `auth-tokens/`
   and `custom-domains/`.
-- `src/backoffice/`, what works behind the assistants: `connections/sql/`, `connections/api/`, `plugins/static/`,
+- `src/backoffice/`, what works behind the assistants: `databases/`, `file-stores/`, `connections/sql/`, `connections/api/`, `plugins/static/`,
   `plugins/sql/`, `plugins/api/`, `plugins/skill/`, `plugins/websearch/`, `plugins/image-search/`, `plugins/files/`,
   `mcp-clients/`, `vectorstores/`, `vectorsearches/`, `guardrails/`, `orchestrators/`, `prompts/`, `providers/`,
   `proxies/`, `llm-hosts/` and `llm-host-computes/`.
+
+The numbered SQL scripts that make a Database's tables are in `src/backoffice/databases/scripts/<the Database's name>/`,
+e.g. `001-create-visits.sql`. They aren't manifests, and Smarter runs each one once, when the person has approved it.
 
 A department that owns resources of its own gets a subfolder in each folder that it needs, e.g. `src/core/secrets/hr/`, and
 `owners.yaml` says who owns it.
@@ -71,7 +76,7 @@ collide with somebody else's, e.g. `clinic_front_desk`. The file has the same na
 ## The order of dependencies
 
 A manifest can name only resources that exist when it is applied. Smarter sorts the manifests that are applied together, so
-write them in this order and apply them together: Secrets, connections, plugins and searches, Catalogs, Interviews and
+write them in this order and apply them together: Secrets, Databases and FileStores, connections, plugins and searches, Catalogs, Interviews and
 Guardrails, LLMClients, then Orchestrators.
 
 ## Start small

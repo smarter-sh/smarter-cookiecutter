@@ -51,10 +51,12 @@ CORE = (
 """The folders of ``src/core/``: who owns the resources, and the credentials and domains that they share."""
 
 BACKOFFICE = (
-    KindFolder("connections/sql", "SqlConnection", "How to reach a database"),
+    KindFolder("databases", "Database", "Databases of the app's own, and in scripts/ the SQL that makes their tables"),
+    KindFolder("file-stores", "FileStore", "Private folders of the app's own, for the text files that it writes"),
+    KindFolder("connections/sql", "SqlConnection", "How to reach a database that exists already"),
     KindFolder("connections/api", "ApiConnection", "How to reach a web API"),
     KindFolder("plugins/static", "Plugin", "Fixed answers that an assistant's model may look up as tools"),
-    KindFolder("plugins/sql", "SqlPlugin", "SQL queries that an assistant's model may call as tools"),
+    KindFolder("plugins/sql", "SqlPlugin", "SQL statements that an assistant's model may call as tools"),
     KindFolder("plugins/api", "ApiPlugin", "Web API calls that an assistant's model may make as tools"),
     KindFolder("plugins/skill", "SkillPlugin", "Skills: instructions and tools that an assistant loads when it needs them"),
     KindFolder("plugins/websearch", "WebsearchPlugin", "Web searches that an assistant's model may run"),

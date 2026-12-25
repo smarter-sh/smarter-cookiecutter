@@ -78,6 +78,7 @@ repositories can open. Read the Decision section. Its Status says whether it is 
 | `038-tool-isolation-and-egress` | Rely on how, or from where, a tool's call runs |
 | `039-catalogs-and-orders` | Write a Catalog, or an Interview that takes an order |
 | `040-file-libraries` | Write a FileLibraryPlugin |
+| `054-app-storage` | Write a Database or a FileStore, or a script for one |
 | `043-name-resolution` | Name one resource in another, or reuse a name that exists |
 | `046-tool-call-approvals` | Make a tool call wait for an approver |
 | `047-actions` | Let an assistant send an email or a Slack message |

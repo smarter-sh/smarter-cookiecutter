@@ -202,6 +202,26 @@ repos:
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/MCPClient.schema.json
       - id: check-jsonschema
         require_serial: true
+        name: validate Database manifests
+        types_or: [file]
+        files: ^src/(.+/)?databases/.*\.ya?ml$
+        args:
+          - --default-filetype
+          - yaml
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Database.schema.json
+      - id: check-jsonschema
+        require_serial: true
+        name: validate FileStore manifests
+        types_or: [file]
+        files: ^src/(.+/)?file-stores/.*\.ya?ml$
+        args:
+          - --default-filetype
+          - yaml
+          - --schemafile
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/FileStore.schema.json
+      - id: check-jsonschema
+        require_serial: true
         name: validate SqlConnection manifests
         types_or: [file]
         files: ^src/(.+/)?connections/sql/.*\.ya?ml(\.tpl)?$
