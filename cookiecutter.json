@@ -7,7 +7,7 @@
   "project_description": "AI applications that answer questions from our own data.",
   "annotation_domain": "{{ cookiecutter.project_slug }}.example",
   "github_owner": "your-github-account",
-  "_version": "1.1.0",
+  "_version": "1.2.0",
   "__prompts__": {
     "project_name": "The project's name, as people say it, e.g. Acme Support",
     "project_slug": "Its slug: lowercase words separated by hyphens",
