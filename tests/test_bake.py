@@ -134,6 +134,18 @@ class TestDefaults(unittest.TestCase):
         self.assertTrue((self.project / "skills/acme-support-development/SKILL.md").is_file())
         self.assertIn("`acme_support_<what it is>`", (self.project / "CLAUDE.md").read_text())
 
+    def test_says_which_release_generated_it(self):
+        """
+        Test that ``.smarter-cookiecutter`` names the template and its release, by which a tool knows the repository.
+
+        :raises AssertionError: when the file isn't these two keys, or its version isn't that of ``cookiecutter.json``.
+        """
+        version = json.loads((TEMPLATE / "cookiecutter.json").read_text())["_version"]
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        origin = yaml.safe_load((self.project / ".smarter-cookiecutter").read_text())
+        template = "https://github.com/smarter-sh/smarter-cookiecutter"
+        self.assertEqual(origin, {"template": template, "version": version})
+
     def test_every_kind_has_a_folder(self):
         """
         Test that every SAM kind has a folder in ``src/``, which the checks validate against its schema.

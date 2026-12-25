@@ -1,0 +1,4 @@
+# smarter-cookiecutter generated this repository, and wrote this file. Keep it in git: it is how a tool knows where the
+# repository came from, and which release of the template it was made with.
+template: https://github.com/smarter-sh/smarter-cookiecutter
+version: {{ cookiecutter._version }}

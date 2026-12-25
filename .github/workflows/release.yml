@@ -1,7 +1,7 @@
 # Release the template with semantic-release, on each push to main: see release.config.js. A fix
 # or perf releases a patch, a feat a minor version, and a BREAKING CHANGE a major version; other
-# commits release nothing. A release adds its notes to CHANGELOG.md, commits it, tags the commit
-# v<version>, and creates the GitHub release.
+# commits release nothing. A release adds its notes to CHANGELOG.md and its version to
+# cookiecutter.json, commits both, tags the commit v<version>, and creates the GitHub release.
 #
 # It can also be started by hand, from the Actions tab, for example to retry a failed release.
 name: Release
