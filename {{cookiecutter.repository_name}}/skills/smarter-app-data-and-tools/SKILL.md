@@ -22,9 +22,9 @@ A model decides whether to call a tool, and with what, from three texts. Most fa
 
 Make one plugin for each question that people ask, not one that does everything.
 
-`spec.selector.directive` says when a plugin is offered: `always`, `search_terms` (when the conversation contains one of
-`searchTerms`), or `llm`. Prefer `always` for an assistant that has a few plugins. With `search_terms`, a person who words
-a question unexpectedly gets an assistant without its tool.
+`spec.selector.directive` says when a plugin is offered: `always`, or `search_terms` (when the conversation contains one
+of `searchTerms`). Prefer `always` for an assistant that has a few plugins. With `search_terms`, a person who words a
+question unexpectedly gets an assistant without its tool.
 
 `spec.prompt.systemRole` tells the model how to use what the plugin returns, e.g. "Quote the times exactly as they are."
 
@@ -70,12 +70,12 @@ descriptions and results reach the model.
 ## Documents: Vectorstore and Vectorsearch
 
 Use them when the answer is somewhere in many pages of prose. A price list or a timetable belongs in a database or a
-static Plugin, which answers exactly. Decide with the person who will keep the documents current. A Vectorstore that
+StaticPlugin, which answers exactly. Decide with the person who will keep the documents current. A Vectorstore that
 Smarter hosts runs all the time and costs money each month, so ask before you add one.
 
-## Facts and procedures: Plugin and SkillPlugin
+## Facts and procedures: StaticPlugin and SkillPlugin
 
-A static Plugin holds structured facts under `spec.data.staticData`, with keys that say what they are. A SkillPlugin holds
+A StaticPlugin holds structured facts under `spec.data.staticData`, with keys that say what they are. A SkillPlugin holds
 a procedure or a style guide as a `SKILL.md`. Its description says when to use it, and the model reads the rest only then.
 
 ## Secrets

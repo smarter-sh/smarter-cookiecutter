@@ -15,8 +15,8 @@ one is something that somebody must understand, pay for and keep up to date.
 
 | The app must | Use | Rather than |
 | ------------ | --- | ----------- |
-| Answer from a few facts that seldom change, e.g. opening hours | Plugin (static) | A database for one page of text |
-| Answer from records in a database that exists | SqlPlugin and SqlConnection | Copying the records into a Plugin, where they go stale |
+| Answer from a few facts that seldom change, e.g. opening hours | StaticPlugin | A database for one page of text |
+| Answer from records in a database that exists | SqlPlugin and SqlConnection | Copying the records into a StaticPlugin, where they go stale |
 | Keep records of the app's own, e.g. bookings | Database and SqlPlugins | A SqlConnection to a database that somebody must make first |
 | Keep texts that the app writes, e.g. letters | FileStore and FileLibraryPlugins | Long texts in a database's rows |
 | Read from, or write to, another system that has a web API | ApiPlugin and ApiConnection | SQL against that system's own database |
