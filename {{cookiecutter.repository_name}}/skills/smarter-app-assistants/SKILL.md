@@ -27,7 +27,7 @@ case that you didn't foresee when it knows the purpose. One worked example of a 
 
 Faults to look for before you finish:
 
-- **Facts that change** in the prompt, e.g. prices or opening hours. They belong in a Plugin or a database.
+- **Facts that change** in the prompt, e.g. prices or opening hours. They belong in a StaticPlugin or a database.
 - **Rules that contradict each other,** often because one was added later. Rewrite rather than append.
 - **Capital letters and threats** in place of a reason.
 - **A tool that it doesn't have.** Every tool the prompt mentions must be in the manifest.

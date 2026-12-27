@@ -24,7 +24,7 @@ UNRENDERED = ("{{ cookiecutter", "{{cookiecutter", "{%")
 SCHEMA_URL = re.compile(r"/contract/sam/(?P<kind>[A-Za-z]+)\.schema\.json$")
 """The url of a kind's JSON Schema, which Smarter publishes, with the kind's name in it."""
 GROUPS = {
-    "core": {"Account", "Budget", "CustomDomain", "Secret", "SmarterAuthToken", "User"},
+    "core": {"Account", "AuthToken", "Budget", "CustomDomain", "Secret", "User"},
     "backoffice": {
         "ApiConnection",
         "ApiPlugin",
@@ -37,13 +37,13 @@ GROUPS = {
         "LLMHostCompute",
         "MCPClient",
         "Orchestrator",
-        "Plugin",
         "Prompt",
         "Provider",
         "Proxy",
         "SkillPlugin",
         "SqlConnection",
         "SqlPlugin",
+        "StaticPlugin",
         "Vectorsearch",
         "Vectorstore",
         "WebsearchPlugin",
@@ -56,7 +56,7 @@ The kinds of each group of ``src/``: those of the apps in Smarter's group of the
 Add a new kind here, and a folder for it in the hook.
 """
 SAM_KINDS = GROUPS["core"] | GROUPS["backoffice"] | GROUPS["frontoffice"]
-"""Every SAM kind, as ``SAMKinds`` in smarter-types defines them."""
+"""Every SAM kind, as ``SAMKinds`` in smarter-types defines them, except the deprecated Plugin and SmarterAuthToken."""
 
 
 def bake(output: Path, **answers: str) -> Path:

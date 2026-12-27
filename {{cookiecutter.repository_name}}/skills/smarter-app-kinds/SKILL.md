@@ -26,7 +26,7 @@ An application
 │
 ├── Information and tools, which an LLMClient uses
 │   ├── Facts and procedures, kept in the manifest
-│   │   ├── Plugin ............ fixed facts, e.g. opening hours
+│   │   ├── StaticPlugin ...... fixed facts, e.g. opening hours
 │   │   └── SkillPlugin ....... a procedure or a style guide, which the model reads when it needs it
 │   ├── Records in a database
 │   │   ├── Database .......... a new database of the app's own, which Smarter creates, with its SqlConnection
@@ -48,7 +48,7 @@ An application
 │
 ├── Credentials
 │   ├── Secret ................ every password, API key and token that the app uses, encrypted
-│   └── SmarterAuthToken ...... a key with which a program or a person calls Smarter itself
+│   └── AuthToken ............. a key with which a program or a person calls Smarter itself
 │
 ├── Safeguards
 │   ├── Guardrail ............. blocks, redacts or records messages that match a rule
@@ -115,12 +115,12 @@ write the Python, the person needn't know any, and the platform's administrator 
 - **Vectorstore and Vectorsearch.** The first holds the documents. An assistant uses the second.
 - **FileLibraryPlugin and Vectorstore.** The first gives a person the file itself. The second finds the passage that
   answers a question.
-- **Plugin, SkillPlugin and the system prompt.** Facts go in a Plugin, a procedure for some conversations in a SkillPlugin,
-  and only what applies to every conversation in the system prompt.
+- **StaticPlugin, SkillPlugin and the system prompt.** Facts go in a StaticPlugin, a procedure for some
+  conversations in a SkillPlugin, and only what applies to every conversation in the system prompt.
 - **Interview and Orchestrator.** An Interview leads a person through steps. An Orchestrator leads assistants.
 - **`agents` and Orchestrator.** One assistant that asks another a question during a chat needs only the setting.
 - **Guardrail and `approval`.** A Guardrail checks text by a rule. An approval asks a person about an action.
-- **Secret and SmarterAuthToken.** The first opens somebody else's system. The second opens Smarter.
+- **Secret and AuthToken.** The first opens somebody else's system. The second opens Smarter.
 - **Provider and Proxy.** An LLMClient names a Provider. A Proxy is for programs that aren't Smarter's.
 
 ## What to do next

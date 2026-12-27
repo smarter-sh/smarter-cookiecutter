@@ -90,11 +90,11 @@ repos:
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Budget.schema.json
       - id: check-jsonschema
         require_serial: true
-        name: validate SmarterAuthToken manifests
+        name: validate AuthToken manifests
         files: ^src/(.+/)?auth-tokens/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/SmarterAuthToken.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/AuthToken.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate Provider manifests
@@ -146,11 +146,11 @@ repos:
           - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Prompt.schema.json
       - id: check-jsonschema
         require_serial: true
-        name: validate Plugin manifests
+        name: validate StaticPlugin manifests
         files: ^src/(.+/)?plugins/static/.*\.ya?ml$
         args:
           - --schemafile
-          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/Plugin.schema.json
+          - https://raw.githubusercontent.com/smarter-sh/smarter/main/smarter/smarter/apps/backoffice/api/v1/contract/sam/StaticPlugin.schema.json
       - id: check-jsonschema
         require_serial: true
         name: validate SqlPlugin manifests
